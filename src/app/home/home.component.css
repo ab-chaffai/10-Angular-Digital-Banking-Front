@@ -1,0 +1,394 @@
+/*
+  ═══════════════════════════════════════════════════════════════
+  HOME DASHBOARD - Styles design 2026
+  ═══════════════════════════════════════════════════════════════
+
+  Utilise les variables CSS globales de styles.css :
+  --brand-primary, --brand-secondary, --neutral-*, --radius-*, etc.
+*/
+
+/* ─────────────────────────────────────────────────────────
+   HERO SECTION
+   ───────────────────────────────────────────────────────── */
+.hero-title {
+  font-size: 2.5rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--neutral-900);
+  line-height: 1.1;
+}
+
+.hero-subtitle {
+  font-size: 1.1rem;
+  color: var(--neutral-500);
+  margin-bottom: 0;
+}
+
+/*
+  Texte avec gradient : effet moderne pour attirer l'œil
+  sur un mot ou groupe de mots clé (le prénom ici).
+*/
+.text-gradient {
+  background: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-secondary) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/*
+  Badge de statut : petit indicateur discret en haut du dashboard.
+  Point vert pulsant pour signaler que le système est opérationnel.
+*/
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.85rem;
+  background: var(--success-light);
+  color: var(--success);
+  border-radius: var(--radius-full);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  background: var(--success);
+  border-radius: 50%;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(0.9); }
+}
+
+/* ─────────────────────────────────────────────────────────
+   KPI CARDS : métriques clés
+   ───────────────────────────────────────────────────────── */
+.kpi-card {
+  display: block;
+  padding: 1.5rem;
+  background: white;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  border-top: 3px solid var(--brand-primary);
+  transition: all var(--transition-base);
+  height: 100%;
+  color: inherit;
+}
+
+.kpi-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+}
+
+/*
+  Bordure haute colorée : signale immédiatement la catégorie du KPI.
+  Chaque KPI a sa couleur de marque pour un balayage visuel rapide.
+*/
+.kpi-card-primary { border-top-color: var(--brand-primary); }
+.kpi-card-info { border-top-color: var(--brand-secondary); }
+.kpi-card-success { border-top-color: var(--success); }
+.kpi-card-warning { border-top-color: var(--warning); }
+
+.kpi-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  font-size: 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.kpi-card-primary .kpi-icon {
+  background: var(--brand-primary-light);
+  color: var(--brand-primary);
+}
+
+.kpi-card-info .kpi-icon {
+  background: #cffafe;
+  color: var(--brand-secondary);
+}
+
+.kpi-card-success .kpi-icon {
+  background: var(--success-light);
+  color: var(--success);
+}
+
+.kpi-card-warning .kpi-icon {
+  background: #fef3c7;
+  color: var(--warning);
+}
+
+.kpi-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--neutral-500);
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.kpi-value {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--neutral-900);
+  margin-bottom: 0.5rem;
+  line-height: 1;
+}
+
+.kpi-hint {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  color: var(--neutral-500);
+}
+
+/* ─────────────────────────────────────────────────────────
+   SECTION HEADERS
+   ───────────────────────────────────────────────────────── */
+.section-header {
+  padding-bottom: 0.5rem;
+}
+
+.section-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--neutral-900);
+  margin-bottom: 0.25rem;
+  letter-spacing: -0.02em;
+}
+
+.section-subtitle {
+  font-size: 0.9rem;
+  color: var(--neutral-500);
+  margin-bottom: 0;
+}
+
+/* ─────────────────────────────────────────────────────────
+   ACTION CARDS : quick actions
+   ───────────────────────────────────────────────────────── */
+.action-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem;
+  background: white;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  transition: all var(--transition-base);
+  text-decoration: none;
+  color: inherit;
+  height: 100%;
+}
+
+.action-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  color: inherit;
+}
+
+.action-card:hover .action-arrow {
+  transform: translateX(4px);
+  color: var(--brand-primary);
+}
+
+.action-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-md);
+  font-size: 1.35rem;
+}
+
+.action-icon-primary {
+  background: var(--brand-primary-light);
+  color: var(--brand-primary);
+}
+
+.action-icon-info {
+  background: #cffafe;
+  color: var(--brand-secondary);
+}
+
+.action-icon-success {
+  background: var(--success-light);
+  color: var(--success);
+}
+
+.action-content {
+  flex-grow: 1;
+}
+
+.action-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--neutral-900);
+  margin-bottom: 0.15rem;
+}
+
+.action-description {
+  font-size: 0.85rem;
+  color: var(--neutral-500);
+  margin-bottom: 0;
+}
+
+.action-arrow {
+  color: var(--neutral-300);
+  transition: all var(--transition-fast);
+  flex-shrink: 0;
+}
+
+/* ─────────────────────────────────────────────────────────
+   FEED CARDS : liste des derniers ajouts
+   ───────────────────────────────────────────────────────── */
+.feed-card {
+  background: white;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  height: 100%;
+}
+
+.feed-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--neutral-100);
+}
+
+.feed-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--neutral-900);
+  margin-bottom: 0.15rem;
+}
+
+.feed-body {
+  padding: 0.5rem;
+}
+
+/*
+  Feed item : chaque ligne du feed.
+  Comportement lien avec hover subtil pour interactivité.
+*/
+.feed-item {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.75rem;
+  border-radius: var(--radius-md);
+  transition: background var(--transition-fast);
+  text-decoration: none;
+  color: inherit;
+}
+
+.feed-item:hover {
+  background: var(--neutral-50);
+  color: inherit;
+}
+
+/*
+  Avatar : cercle avec initiale ou icône.
+  Gradient bleu par défaut (clients), gradient vert pour les épargnes.
+*/
+.feed-item-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-secondary) 100%);
+  border-radius: var(--radius-full);
+  color: white;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.feed-item-avatar-saving {
+  background: linear-gradient(135deg, var(--brand-secondary) 0%, var(--success) 100%);
+}
+
+.feed-item-content {
+  flex-grow: 1;
+  min-width: 0;
+}
+
+.feed-item-title {
+  font-weight: 500;
+  color: var(--neutral-900);
+  font-size: 0.9rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.feed-item-subtitle {
+  font-size: 0.8rem;
+  color: var(--neutral-500);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.feed-item-badge {
+  flex-shrink: 0;
+}
+
+/*
+  Montant en feed : plus grand, plus fort, coloré en vert (positif).
+*/
+.feed-item-amount {
+  font-weight: 700;
+  color: var(--success);
+  font-size: 0.9rem;
+}
+
+/*
+  Text mono : pour les IDs affichés en style code.
+*/
+.feed-item-badge .text-mono {
+  font-family: "SF Mono", Monaco, "Cascadia Code", "Roboto Mono", monospace;
+  font-size: 0.75rem;
+  color: var(--neutral-500);
+  background: var(--neutral-100);
+  padding: 0.2rem 0.5rem;
+  border-radius: var(--radius-sm);
+}
+
+/* ─────────────────────────────────────────────────────────
+   RESPONSIVE
+   ───────────────────────────────────────────────────────── */
+@media (max-width: 767px) {
+  .hero-title {
+    font-size: 1.75rem;
+  }
+
+  .hero-subtitle {
+    font-size: 1rem;
+  }
+
+  .kpi-value {
+    font-size: 1.5rem;
+  }
+
+  .feed-header {
+    padding: 1rem;
+  }
+
+  .feed-item-subtitle {
+    display: none;
+  }
+}

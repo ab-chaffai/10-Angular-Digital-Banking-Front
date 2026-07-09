@@ -1,0 +1,330 @@
+<!--
+  DASHBOARD HOME - Design 2026
+
+  Structure moderne d'une home page SaaS :
+    1. Hero minimaliste avec CTA principal
+    2. KPI cards avec métriques clés (clients, comptes, solde, répartition)
+    3. Quick actions : cards colorées vers les fonctionnalités
+    4. Activity feed : derniers clients et comptes ajoutés
+
+  Inspirations : Linear, Vercel Dashboard, Stripe, Notion
+-->
+
+<div class="container-fluid py-4 px-md-5 animate-fade-in">
+
+  <!--
+    ═══════════════════════════════════════════════════════════
+    HERO SECTION
+    ═══════════════════════════════════════════════════════════
+    Titre expressif + description contextuelle + salutation.
+    Pas de "Jumbotron Bootstrap" old-school, juste du texte propre
+    et une hiérarchie visuelle claire.
+  -->
+  <div class="mb-5 pt-3">
+    <div class="d-flex align-items-center gap-2 mb-3">
+      <!-- Badge de statut : moderne, discret, informatif -->
+      <span class="status-badge">
+        <span class="status-dot"></span>
+        <span>Système opérationnel</span>
+      </span>
+    </div>
+
+    <h1 class="hero-title mb-2">
+      Bonjour <span class="text-gradient">Admin</span> 👋
+    </h1>
+
+    <p class="hero-subtitle">
+      Voici un aperçu de votre activité bancaire aujourd'hui.
+    </p>
+  </div>
+
+  <!--
+    ═══════════════════════════════════════════════════════════
+    ÉTAT DE CHARGEMENT
+    ═══════════════════════════════════════════════════════════
+    Skeleton pattern moderne : des placeholders animés donnent
+    l'impression que ça charge vite, plutôt qu'un gros spinner.
+  -->
+  <div *ngIf="loading" class="row g-3 mb-4">
+    <div class="col-md-3" *ngFor="let i of [1, 2, 3, 4]">
+      <div class="stat-card">
+        <div class="placeholder-glow">
+          <span class="placeholder col-6 mb-2"></span>
+          <span class="placeholder col-8" style="height: 2rem;"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!--
+    ═══════════════════════════════════════════════════════════
+    CONTENU PRINCIPAL (une fois chargé)
+    ═══════════════════════════════════════════════════════════
+  -->
+  <ng-container *ngIf="!loading && stats">
+
+    <!--
+      ─────────────────────────────────────────────
+      KPI CARDS : les 4 métriques clés
+      ─────────────────────────────────────────────
+      Chaque card : icône colorée + libellé + valeur imposante.
+      Hover subtle pour indiquer la cliquabilité future.
+    -->
+    <div class="row g-3 mb-5">
+
+      <!-- Total clients -->
+      <div class="col-md-6 col-lg-3">
+        <a routerLink="/customers" class="kpi-card kpi-card-primary text-decoration-none">
+          <div class="kpi-icon">
+            <i class="bi bi-people-fill"></i>
+          </div>
+          <div class="kpi-content">
+            <div class="kpi-label">Clients</div>
+            <div class="kpi-value">{{ stats.customersCount }}</div>
+            <div class="kpi-hint">
+              <i class="bi bi-arrow-right"></i>
+              <span>Gérer les clients</span>
+            </div>
+          </div>
+        </a>
+      </div>
+
+      <!-- Total comptes -->
+      <div class="col-md-6 col-lg-3">
+        <a routerLink="/accounts" class="kpi-card kpi-card-info text-decoration-none">
+          <div class="kpi-icon">
+            <i class="bi bi-credit-card-2-front-fill"></i>
+          </div>
+          <div class="kpi-content">
+            <div class="kpi-label">Comptes bancaires</div>
+            <div class="kpi-value">{{ stats.accountsCount }}</div>
+            <div class="kpi-hint">
+              <span>{{ stats.currentAccountsCount }} courants</span>
+              <span>•</span>
+              <span>{{ stats.savingAccountsCount }} épargnes</span>
+            </div>
+          </div>
+        </a>
+      </div>
+
+      <!-- Solde total : le KPI le plus important, mise en avant -->
+      <div class="col-md-6 col-lg-3">
+        <div class="kpi-card kpi-card-success">
+          <div class="kpi-icon">
+            <i class="bi bi-wallet2"></i>
+          </div>
+          <div class="kpi-content">
+            <div class="kpi-label">Solde total</div>
+            <div class="kpi-value">
+              {{ stats.totalBalance | currency:'EUR':'symbol':'1.0-0' }}
+            </div>
+            <div class="kpi-hint">
+              <i class="bi bi-graph-up-arrow text-success"></i>
+              <span>Tous comptes confondus</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Solde moyen par compte -->
+      <div class="col-md-6 col-lg-3">
+        <div class="kpi-card kpi-card-warning">
+          <div class="kpi-icon">
+            <i class="bi bi-graph-up"></i>
+          </div>
+          <div class="kpi-content">
+            <div class="kpi-label">Solde moyen</div>
+            <div class="kpi-value">
+              {{
+                (stats.accountsCount > 0
+                    ? stats.totalBalance / stats.accountsCount
+                    : 0
+                ) | currency:'EUR':'symbol':'1.0-0'
+              }}
+            </div>
+            <div class="kpi-hint">
+              <span>Par compte bancaire</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!--
+      ─────────────────────────────────────────────
+      QUICK ACTIONS
+      ─────────────────────────────────────────────
+      Grande section "Actions rapides" pour accéder
+      aux fonctionnalités principales en un clic.
+    -->
+    <div class="section-header mb-3">
+      <h2 class="section-title">Actions rapides</h2>
+      <p class="section-subtitle">Accédez rapidement aux fonctionnalités clés</p>
+    </div>
+
+    <div class="row g-3 mb-5">
+
+      <!-- Ajouter un client -->
+      <div class="col-md-6 col-lg-4">
+        <a routerLink="/new-customer" class="action-card">
+          <div class="action-icon action-icon-primary">
+            <i class="bi bi-person-plus-fill"></i>
+          </div>
+          <div class="action-content">
+            <h5 class="action-title">Nouveau client</h5>
+            <p class="action-description">
+              Ajoutez un nouveau client à la banque
+            </p>
+          </div>
+          <div class="action-arrow">
+            <i class="bi bi-arrow-right"></i>
+          </div>
+        </a>
+      </div>
+
+      <!-- Voir tous les clients -->
+      <div class="col-md-6 col-lg-4">
+        <a routerLink="/customers" class="action-card">
+          <div class="action-icon action-icon-info">
+            <i class="bi bi-people"></i>
+          </div>
+          <div class="action-content">
+            <h5 class="action-title">Liste des clients</h5>
+            <p class="action-description">
+              Consultez et gérez tous vos clients
+            </p>
+          </div>
+          <div class="action-arrow">
+            <i class="bi bi-arrow-right"></i>
+          </div>
+        </a>
+      </div>
+
+      <!-- Comptes bancaires -->
+      <div class="col-md-6 col-lg-4">
+        <a routerLink="/accounts" class="action-card">
+          <div class="action-icon action-icon-success">
+            <i class="bi bi-credit-card-2-front"></i>
+          </div>
+          <div class="action-content">
+            <h5 class="action-title">Comptes bancaires</h5>
+            <p class="action-description">
+              Suivez les soldes et les opérations
+            </p>
+          </div>
+          <div class="action-arrow">
+            <i class="bi bi-arrow-right"></i>
+          </div>
+        </a>
+      </div>
+
+    </div>
+
+    <!--
+      ─────────────────────────────────────────────
+      ACTIVITY FEED : Derniers ajouts
+      ─────────────────────────────────────────────
+      Section double : derniers clients + derniers comptes.
+      Pattern classique des dashboards SaaS pro.
+    -->
+    <div class="row g-4">
+
+      <!-- Derniers clients -->
+      <div class="col-lg-6">
+        <div class="feed-card">
+          <div class="feed-header">
+            <div>
+              <h5 class="feed-title">Derniers clients</h5>
+              <small class="text-muted">Les {{ recentCustomers.length }} plus récents</small>
+            </div>
+            <a routerLink="/customers" class="btn btn-sm btn-outline-primary">
+              Voir tous
+              <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+          </div>
+
+          <div class="feed-body">
+            <!--
+              Liste des derniers clients avec avatar + info.
+              Chaque item est cliquable → édition du client.
+            -->
+            <a *ngFor="let customer of recentCustomers; trackBy: trackByCustomerId"
+               [routerLink]="['/customers', customer.id, 'edit']"
+               class="feed-item">
+              <div class="feed-item-avatar">
+                {{ getInitial(customer.name) }}
+              </div>
+              <div class="feed-item-content">
+                <div class="feed-item-title">{{ customer.name }}</div>
+                <div class="feed-item-subtitle">{{ customer.email }}</div>
+              </div>
+              <div class="feed-item-badge">
+                <span class="text-mono">#{{ customer.id }}</span>
+              </div>
+            </a>
+
+            <!-- Empty state si aucun client -->
+            <div *ngIf="recentCustomers.length === 0" class="empty-state">
+              <i class="bi bi-people empty-state-icon"></i>
+              <p class="empty-state-title">Aucun client pour le moment</p>
+              <a routerLink="/new-customer" class="btn btn-sm btn-primary mt-2">
+                <i class="bi bi-plus-lg me-1"></i>
+                Ajouter un client
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Derniers comptes -->
+      <div class="col-lg-6">
+        <div class="feed-card">
+          <div class="feed-header">
+            <div>
+              <h5 class="feed-title">Derniers comptes</h5>
+              <small class="text-muted">Les {{ recentAccounts.length }} plus récents</small>
+            </div>
+            <a routerLink="/accounts" class="btn btn-sm btn-outline-primary">
+              Voir tous
+              <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+          </div>
+
+          <div class="feed-body">
+            <div *ngFor="let account of recentAccounts; trackBy: trackByAccountId"
+                 class="feed-item">
+              <!--
+                Avatar du compte : icône différente selon le type.
+                Couleur différente aussi (bleu / vert) pour distinction rapide.
+              -->
+              <div class="feed-item-avatar"
+                   [class.feed-item-avatar-saving]="account.type === 'SavingAccount'">
+                <i class="bi"
+                   [class.bi-wallet-fill]="account.type === 'CurrentAccount'"
+                   [class.bi-piggy-bank-fill]="account.type === 'SavingAccount'"></i>
+              </div>
+              <div class="feed-item-content">
+                <div class="feed-item-title">{{ account.customerDto.name }}</div>
+                <div class="feed-item-subtitle">
+                  {{ getAccountTypeLabel(account.type) }}
+                </div>
+              </div>
+              <div class="feed-item-badge">
+                <span class="feed-item-amount">
+                  {{ account.balance | currency:'EUR':'symbol':'1.0-0' }}
+                </span>
+              </div>
+            </div>
+
+            <!-- Empty state si aucun compte -->
+            <div *ngIf="recentAccounts.length === 0" class="empty-state">
+              <i class="bi bi-credit-card empty-state-icon"></i>
+              <p class="empty-state-title">Aucun compte pour le moment</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </ng-container>
+</div>

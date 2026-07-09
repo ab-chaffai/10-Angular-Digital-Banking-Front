@@ -1,0 +1,1019 @@
+<!--
+  LISTE DES COMPTES - Design 2026
+
+  Améliorations :
+    - KPI cards en haut (total, courants, épargne, solde global)
+    - Avatar client avec initiale
+    - Type de compte avec icône dédiée
+    - Solde en évidence typographique
+    - Statuts avec pastilles colorées
+    - Dropdown Actions avec crédit / débit / virement
+-->
+
+<div class="container-fluid py-4 px-md-5 animate-fade-in" *ngIf="vm$ | async as vm">
+
+  <!-- Header de page -->
+  <div class="d-flex justify-content-between align-items-start mb-4 flex-wrap gap-3">
+    <div>
+      <h1 class="mb-1" style="font-size: 1.75rem;">Comptes bancaires</h1>
+      <p class="text-muted mb-0">
+        Suivez et gérez tous les comptes de vos clients
+      </p>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- ÉTAT 1 : Premier chargement                                   -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div *ngIf="!vm.hasLoadedOnce && vm.loading; else contentBlock"
+       class="text-center py-5">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Chargement des comptes...</span>
+    </div>
+  </div>
+
+  <ng-template #contentBlock>
+
+    <div class="card">
+
+      <!-- Header de la card avec titre et recherche -->
+      <div class="p-4 border-bottom d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div class="d-flex align-items-center gap-3">
+          <div class="d-flex align-items-center justify-content-center"
+               style="width: 40px; height: 40px; background: var(--brand-primary-light);
+                      border-radius: var(--radius-md); color: var(--brand-primary);">
+            <i class="bi bi-credit-card-2-front-fill fs-5"></i>
+          </div>
+          <div>
+            <h5 class="mb-0" style="font-weight: 600;">Liste des comptes</h5>
+            <small class="text-muted">
+              {{ filteredAccounts.length }}
+              <ng-container *ngIf="keyword"> / {{ vm.accounts.length }}</ng-container>
+              compte{{ filteredAccounts.length > 1 ? 's' : '' }}
+              <ng-container *ngIf="keyword"> correspond au filtre</ng-container>
+            </small>
+          </div>
+        </div>
+
+        <div class="input-group" style="max-width: 360px;">
+          <span class="input-group-text">
+            <i class="bi bi-search text-muted"></i>
+          </span>
+          <input
+            type="text"
+            class="form-control"
+            placeholder="Rechercher par ID, client ou email..."
+            [(ngModel)]="keyword"
+            aria-label="Rechercher un compte"
+          />
+          <button *ngIf="keyword"
+                  type="button"
+                  class="btn btn-outline-secondary"
+                  (click)="clearSearch()"
+                  aria-label="Effacer la recherche"
+                  style="border-left: none;">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bandeau d'erreur -->
+      <div *ngIf="vm.error"
+           class="alert alert-danger m-3 d-flex justify-content-between align-items-center"
+           role="alert">
+        <div class="d-flex align-items-center gap-2">
+          <i class="bi bi-exclamation-triangle-fill"></i>
+          <span><strong>Erreur :</strong> {{ vm.error }}</span>
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-danger" (click)="reload()">
+          <i class="bi bi-arrow-clockwise me-1"></i>
+          Réessayer
+        </button>
+      </div>
+
+      <!-- Tableau des comptes -->
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead>
+          <tr>
+            <th scope="col">Titulaire</th>
+            <th scope="col">Type de compte</th>
+            <th scope="col" class="text-end">Solde</th>
+            <th scope="col">Détails</th>
+            <th scope="col">Créé le</th>
+            <th scope="col" class="text-end" style="width: 150px;">Actions</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr *ngFor="let account of filteredAccounts; trackBy: trackByAccountId">
+
+            <!-- Titulaire avec avatar coloré + ID compact -->
+            <td>
+              <div class="d-flex align-items-center gap-3">
+                <div class="d-flex align-items-center justify-content-center flex-shrink-0"
+                     [style.background]="account.type === 'CurrentAccount'
+                         ? 'linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-secondary) 100%)'
+                         : 'linear-gradient(135deg, var(--brand-secondary) 0%, var(--success) 100%)'"
+                     style="width: 40px; height: 40px;
+                              border-radius: var(--radius-full);
+                              color: white; font-weight: 600;">
+                  {{ account.customerDto.name.charAt(0).toUpperCase() }}
+                </div>
+                <div>
+                  <div style="font-weight: 500; color: var(--neutral-900);">
+                    {{ account.customerDto.name }}
+                  </div>
+                  <small class="text-muted">{{ account.customerDto.email }}</small>
+                  <div class="mt-1">
+                    <span class="text-mono" [title]="account.id">
+                      {{ account.id | slice:0:8 }}...
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </td>
+
+            <!-- Type avec icône contextuelle -->
+            <td>
+              <div class="d-inline-flex align-items-center gap-2">
+                <i class="bi"
+                   [class.bi-wallet-fill]="account.type === 'CurrentAccount'"
+                   [class.bi-piggy-bank-fill]="account.type === 'SavingAccount'"
+                   [style.color]="account.type === 'CurrentAccount'
+                       ? 'var(--brand-primary)' : 'var(--success)'"
+                   style="font-size: 1.1rem;"></i>
+                <span style="font-weight: 500;">
+                  {{ getAccountTypeLabel(account.type) }}
+                </span>
+              </div>
+            </td>
+
+            <!-- Solde en évidence typographique -->
+            <td class="text-end">
+              <div style="font-weight: 700; color: var(--neutral-900); font-size: 1rem;">
+                {{ account.balance | currency:'EUR':'symbol':'1.2-2' }}
+              </div>
+            </td>
+
+            <!-- Détails spécifiques au type -->
+            <td>
+              <small class="text-muted">
+                <ng-container *ngIf="account.type === 'CurrentAccount'">
+                  <i class="bi bi-arrow-down-circle me-1"></i>
+                  Découvert :
+                  <span style="font-weight: 500;">
+                    {{ account.overDraft | currency:'EUR':'symbol':'1.0-0' }}
+                  </span>
+                </ng-container>
+                <ng-container *ngIf="account.type === 'SavingAccount'">
+                  <i class="bi bi-percent me-1"></i>
+                  Taux :
+                  <span style="font-weight: 500;">
+                    {{ account.interestRate }}%
+                  </span>
+                </ng-container>
+              </small>
+            </td>
+
+            <td>
+              <small class="text-muted">
+                {{ account.createdDate | date:'dd/MM/yyyy' }}
+              </small>
+            </td>
+
+            <!--
+              ═══════════════════════════════════════════════════
+              DROPDOWN ACTIONS
+              ═══════════════════════════════════════════════════
+
+              Remplace le bouton unique "Opérations" par un menu
+              qui regroupe toutes les actions possibles sur un compte.
+
+              Avantages :
+                - Scalable : facile d'ajouter de nouvelles actions
+                - UI cohérente : un seul bouton par ligne
+                - Contextuel : chaque action mène au bon onglet du modal
+
+              Le data-bs-toggle="dropdown" est le mécanisme Bootstrap
+              standard : nécessite bootstrap.bundle.js chargé.
+            -->
+            <td class="text-end">
+              <div class="dropdown">
+                <button type="button"
+                        class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-2 dropdown-toggle"
+                        data-bs-toggle="dropdown"
+                        aria-expanded="false"
+                        [attr.aria-label]="'Actions sur le compte ' + account.id">
+                  <i class="bi bi-lightning-fill"></i>
+                  <span>Actions</span>
+                </button>
+
+                <ul class="dropdown-menu dropdown-menu-end shadow-sm"
+                    style="border: none; border-radius: var(--radius-md);">
+
+                  <!--
+                    Voir les opérations : lecture seule (historique).
+                    Accessible à tout utilisateur connecté (SCOPE_USER).
+                    Correspond au @PreAuthorize("hasAuthority('SCOPE_USER')") du back
+                    sur GET /accounts/{id}/pageOperations.
+                  -->
+                  <li>
+                    <button type="button"
+                            class="dropdown-item d-flex align-items-center gap-2 py-2"
+                            (click)="openOperationsModal(account)">
+                      <i class="bi bi-list-ul text-muted"></i>
+                      <span>Voir les opérations</span>
+                    </button>
+                  </li>
+
+                  <!--
+                    Actions bancaires : réservées aux admins.
+                    Correspond au @PreAuthorize("hasAuthority('SCOPE_ADMIN')") du back
+                    sur POST /accounts/credit, /accounts/debit, /accounts/transfer.
+
+                    ─── Pourquoi *appHasRole sur <ng-container> ? ──────────────
+                    On englobe TOUT le bloc (séparateur + 3 items) dans un
+                    ng-container avec la directive :
+                      → si l'user n'est pas admin, RIEN de tout ça n'apparaît
+                      → pas de séparateur orphelin en bas du menu
+                      → pas de "Voir opérations" isolé qui donnerait l'impression
+                        qu'il y a d'autres options accessibles
+
+                    <ng-container> = wrapper virtuel qui n'ajoute AUCUN élément
+                    au DOM final → parfait pour les directives structurelles
+                    qui doivent affecter plusieurs éléments frères.
+                  -->
+                  <ng-container *appHasRole="['SCOPE_ADMIN']">
+
+                    <li>
+                      <hr class="dropdown-divider">
+                    </li>
+
+                    <li>
+                      <button type="button"
+                              class="dropdown-item d-flex align-items-center gap-2 py-2"
+                              (click)="openOperationModal(account, 'credit')">
+                        <i class="bi bi-arrow-down-circle-fill text-success"></i>
+                        <span>Créditer</span>
+                      </button>
+                    </li>
+
+                    <li>
+                      <button type="button"
+                              class="dropdown-item d-flex align-items-center gap-2 py-2"
+                              (click)="openOperationModal(account, 'debit')">
+                        <i class="bi bi-arrow-up-circle-fill text-danger"></i>
+                        <span>Débiter</span>
+                      </button>
+                    </li>
+
+                    <li>
+                      <button type="button"
+                              class="dropdown-item d-flex align-items-center gap-2 py-2"
+                              (click)="openOperationModal(account, 'transfer')">
+                        <i class="bi bi-arrow-left-right text-primary"></i>
+                        <span>Effectuer un virement</span>
+                      </button>
+                    </li>
+
+                  </ng-container>
+                </ul>
+              </div>
+            </td>
+          </tr>
+
+          <!-- Empty state -->
+          <tr *ngIf="filteredAccounts.length === 0 && !vm.loading">
+            <td colspan="6" class="p-0">
+              <div class="empty-state">
+                <i class="bi empty-state-icon"
+                   [class.bi-search]="keyword"
+                   [class.bi-credit-card]="!keyword"></i>
+                <h6 class="empty-state-title">
+                  <ng-container *ngIf="keyword; else emptyTitle">
+                    Aucun résultat
+                  </ng-container>
+                  <ng-template #emptyTitle>
+                    Aucun compte pour le moment
+                  </ng-template>
+                </h6>
+                <p class="empty-state-description">
+                  <ng-container *ngIf="keyword; else emptyDesc">
+                    Aucun compte ne correspond à
+                    « <strong>{{ keyword }}</strong> ».
+                  </ng-container>
+                  <ng-template #emptyDesc>
+                    Les comptes créés apparaîtront ici.
+                  </ng-template>
+                </p>
+              </div>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </ng-template>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- MODAL D'HISTORIQUE DES OPÉRATIONS (existant, conservé)        -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <ng-container *ngIf="selectedAccount as account">
+
+    <div class="modal-backdrop fade show"></div>
+
+    <div class="modal fade show d-block"
+         tabindex="-1"
+         role="dialog"
+         aria-labelledby="operationsModalTitle"
+         aria-modal="true"
+         (click)="closeOperationsModal()">
+
+      <div class="modal-dialog modal-lg modal-dialog-centered animate-fade-in-up"
+           role="document"
+           (click)="$event.stopPropagation()">
+        <div class="modal-content">
+
+          <!-- Header modal avec avatar + info titulaire -->
+          <div class="modal-header bg-primary text-white">
+            <div class="d-flex align-items-center gap-3">
+              <div class="d-flex align-items-center justify-content-center flex-shrink-0"
+                   style="width: 44px; height: 44px;
+                          background: rgba(255, 255, 255, 0.2);
+                          border-radius: var(--radius-full);
+                          color: white; font-weight: 700;
+                          backdrop-filter: blur(4px);">
+                {{ account.customerDto.name.charAt(0).toUpperCase() }}
+              </div>
+              <div>
+                <h5 class="modal-title mb-0" id="operationsModalTitle"
+                    style="color: white;">
+                  {{ account.customerDto.name }}
+                </h5>
+                <small style="color: rgba(255, 255, 255, 0.8);">
+                  {{ getAccountTypeLabel(account.type) }}
+                  • {{ account.id | slice:0:8 }}...
+                </small>
+              </div>
+            </div>
+            <button type="button"
+                    class="btn-close btn-close-white"
+                    (click)="closeOperationsModal()"
+                    [disabled]="loadingHistory"
+                    aria-label="Fermer"></button>
+          </div>
+
+          <div class="modal-body">
+
+            <!-- Bandeau info solde -->
+            <div *ngIf="history"
+                 class="d-flex justify-content-between align-items-center mb-4 p-3"
+                 style="background: var(--brand-primary-light);
+                        border-radius: var(--radius-md);">
+              <div>
+                <div class="stat-label mb-1">Solde actuel</div>
+                <div class="stat-value" style="color: var(--brand-primary);">
+                  {{ history.balance | currency:'EUR':'symbol':'1.2-2' }}
+                </div>
+              </div>
+              <div class="text-end d-flex align-items-center gap-2">
+                <div *ngIf="loadingHistory"
+                     class="spinner-border spinner-border-sm text-primary"
+                     role="status"
+                     aria-label="Chargement">
+                </div>
+                <div>
+                  <div class="stat-label mb-1">Page</div>
+                  <div style="font-weight: 600; color: var(--neutral-800);">
+                    {{ history.currentPage + 1 }} / {{ history.totalPages }}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bandeau d'erreur -->
+            <div *ngIf="historyError"
+                 class="alert alert-danger d-flex align-items-start gap-2 mb-3"
+                 role="alert">
+              <i class="bi bi-x-circle-fill flex-shrink-0 mt-1" aria-hidden="true"></i>
+              <div>
+                <strong class="d-block mb-1">Échec du chargement</strong>
+                <span>{{ historyError }}</span>
+              </div>
+            </div>
+
+            <!-- Spinner pleine page (1er chargement uniquement) -->
+            <div *ngIf="loadingHistory && !history" class="text-center py-4">
+              <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Chargement des opérations...</span>
+              </div>
+            </div>
+
+            <!--
+              Tableau des opérations.
+              Reste visible pendant les changements de page (opacity 50%).
+            -->
+            <div *ngIf="history && !historyError"
+                 [class.opacity-50]="loadingHistory"
+                 [style.pointer-events]="loadingHistory ? 'none' : null"
+                 style="transition: opacity 0.2s ease;">
+
+              <div class="table-responsive">
+                <table class="table table-hover">
+                  <thead>
+                  <tr>
+                    <th scope="col">Date</th>
+                    <th scope="col">Description</th>
+                    <th scope="col" class="text-end">Montant</th>
+                  </tr>
+                  </thead>
+                  <tbody>
+                  <tr *ngFor="let op of history.accountOperationDtoList">
+
+                    <!-- Date : deux lignes, jour + heure séparés -->
+                    <td>
+                      <div style="font-weight: 500; color: var(--neutral-800);">
+                        {{ op.operationDate | date:'dd/MM/yyyy' }}
+                      </div>
+                      <small class="text-muted">
+                        {{ op.operationDate | date:'HH:mm' }}
+                      </small>
+                    </td>
+
+                    <!-- Description avec icône contextuelle par type -->
+                    <td>
+                      <div class="d-flex align-items-center gap-3">
+                        <div class="d-flex align-items-center justify-content-center flex-shrink-0"
+                             [style.background]="op.operationType === 'CREDIT'
+                                 ? 'var(--success-light)' : 'var(--danger-light)'"
+                             [style.color]="op.operationType === 'CREDIT'
+                                 ? 'var(--success)' : 'var(--danger)'"
+                             style="width: 36px; height: 36px;
+                                    border-radius: var(--radius-full);">
+                          <i class="bi"
+                             [class.bi-arrow-down-left]="op.operationType === 'CREDIT'"
+                             [class.bi-arrow-up-right]="op.operationType === 'DEBIT'"
+                             style="font-size: 1rem;"></i>
+                        </div>
+                        <div>
+                          <div style="font-weight: 500;">
+                            {{ op.description }}
+                          </div>
+                          <small class="text-muted">
+                            {{ op.operationType === 'CREDIT' ? 'Crédit reçu' : 'Débit sortant' }}
+                          </small>
+                        </div>
+                      </div>
+                    </td>
+
+                    <!-- Montant : gros et coloré -->
+                    <td class="text-end">
+                      <div style="font-weight: 700; font-size: 1rem;"
+                           [style.color]="op.operationType === 'CREDIT'
+                               ? 'var(--success)' : 'var(--danger)'">
+                        {{ op.operationType === 'CREDIT' ? '+' : '−' }}
+                        {{ op.amount | currency:'EUR':'symbol':'1.2-2' }}
+                      </div>
+                    </td>
+                  </tr>
+
+                  <tr *ngIf="history.accountOperationDtoList.length === 0">
+                    <td colspan="3" class="text-center text-muted py-4">
+                      <i class="bi bi-inbox display-6 d-block mb-2"></i>
+                      Aucune opération sur cette page.
+                    </td>
+                  </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Pagination -->
+              <nav *ngIf="history.totalPages > 1"
+                   aria-label="Navigation des pages d'opérations"
+                   class="mt-3">
+                <ul class="pagination pagination-sm justify-content-center mb-0">
+
+                  <li class="page-item" [class.disabled]="!hasPreviousPage || loadingHistory">
+                    <button type="button"
+                            class="page-link"
+                            (click)="goToPage(history.currentPage - 1)"
+                            [disabled]="!hasPreviousPage || loadingHistory"
+                            aria-label="Page précédente">
+                      <i class="bi bi-chevron-left"></i>
+                    </button>
+                  </li>
+
+                  <li *ngFor="let page of pageNumbers"
+                      class="page-item"
+                      [class.active]="page === history.currentPage"
+                      [class.disabled]="loadingHistory && page !== history.currentPage">
+                    <button type="button"
+                            class="page-link"
+                            (click)="goToPage(page)"
+                            [disabled]="loadingHistory"
+                            [attr.aria-current]="page === history.currentPage ? 'page' : null">
+                      {{ page + 1 }}
+                    </button>
+                  </li>
+
+                  <li class="page-item" [class.disabled]="!hasNextPage || loadingHistory">
+                    <button type="button"
+                            class="page-link"
+                            (click)="goToPage(history.currentPage + 1)"
+                            [disabled]="!hasNextPage || loadingHistory"
+                            aria-label="Page suivante">
+                      <i class="bi bi-chevron-right"></i>
+                    </button>
+                  </li>
+                </ul>
+              </nav>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button"
+                    class="btn btn-outline-secondary"
+                    (click)="closeOperationsModal()"
+                    [disabled]="loadingHistory">
+              Fermer
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- MODAL D'OPÉRATION BANCAIRE (nouveau)                          -->
+  <!-- crédit / débit / virement en 3 onglets                        -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+
+  <!--
+    Un seul modal avec 3 onglets pour couvrir les 3 opérations.
+
+    Avantages :
+      - UX cohérente (même look pour toutes les opérations)
+      - Moins de code (mutualisation du chrome du modal)
+      - L'utilisateur peut changer d'onglet sans fermer le modal
+      - Contextualisation : chaque onglet a sa couleur sémantique
+        (vert = crédit, rouge = débit, bleu = virement)
+  -->
+  <ng-container *ngIf="operationAccount as account">
+
+    <div class="modal-backdrop fade show"></div>
+
+    <div class="modal fade show d-block"
+         tabindex="-1"
+         role="dialog"
+         aria-labelledby="operationModalTitle"
+         aria-modal="true"
+         (click)="closeOperationModal()">
+
+      <div class="modal-dialog modal-dialog-centered animate-fade-in-up"
+           role="document"
+           (click)="$event.stopPropagation()">
+        <div class="modal-content">
+
+          <!-- En-tête : avatar + nom client + solde actuel -->
+          <div class="modal-header bg-primary text-white">
+            <div class="d-flex align-items-center gap-3">
+              <div class="d-flex align-items-center justify-content-center flex-shrink-0"
+                   style="width: 44px; height: 44px;
+                          background: rgba(255, 255, 255, 0.2);
+                          border-radius: var(--radius-full);
+                          color: white; font-weight: 700;
+                          backdrop-filter: blur(4px);">
+                {{ account.customerDto.name.charAt(0).toUpperCase() }}
+              </div>
+              <div>
+                <h5 class="modal-title mb-0" id="operationModalTitle" style="color: white;">
+                  Nouvelle opération
+                </h5>
+                <small style="color: rgba(255, 255, 255, 0.85);">
+                  {{ account.customerDto.name }}
+                  • Solde : {{ account.balance | currency:'EUR':'symbol':'1.2-2' }}
+                </small>
+              </div>
+            </div>
+            <button type="button"
+                    class="btn-close btn-close-white"
+                    (click)="closeOperationModal()"
+                    [disabled]="submittingOperation"
+                    aria-label="Fermer"></button>
+          </div>
+
+          <!--
+            Onglets de navigation entre types d'opérations.
+            Design moderne : soulignement animé (CSS dans accounts.component.css)
+            au lieu du fond Bootstrap par défaut.
+          -->
+          <ul class="nav nav-tabs px-3 pt-2" role="tablist"
+              style="border-bottom: 1px solid var(--neutral-100);">
+
+            <li class="nav-item" role="presentation">
+              <button type="button"
+                      class="nav-link d-flex align-items-center gap-2"
+                      [class.active]="activeOperationTab === 'credit'"
+                      (click)="switchOperationTab('credit')"
+                      [disabled]="submittingOperation"
+                      role="tab"
+                      [attr.aria-selected]="activeOperationTab === 'credit'">
+                <i class="bi bi-arrow-down-circle-fill"
+                   [class.text-success]="activeOperationTab === 'credit'"
+                   [class.text-muted]="activeOperationTab !== 'credit'"></i>
+                <span>Créditer</span>
+              </button>
+            </li>
+
+            <li class="nav-item" role="presentation">
+              <button type="button"
+                      class="nav-link d-flex align-items-center gap-2"
+                      [class.active]="activeOperationTab === 'debit'"
+                      (click)="switchOperationTab('debit')"
+                      [disabled]="submittingOperation"
+                      role="tab"
+                      [attr.aria-selected]="activeOperationTab === 'debit'">
+                <i class="bi bi-arrow-up-circle-fill"
+                   [class.text-danger]="activeOperationTab === 'debit'"
+                   [class.text-muted]="activeOperationTab !== 'debit'"></i>
+                <span>Débiter</span>
+              </button>
+            </li>
+
+            <li class="nav-item" role="presentation">
+              <button type="button"
+                      class="nav-link d-flex align-items-center gap-2"
+                      [class.active]="activeOperationTab === 'transfer'"
+                      (click)="switchOperationTab('transfer')"
+                      [disabled]="submittingOperation"
+                      role="tab"
+                      [attr.aria-selected]="activeOperationTab === 'transfer'">
+                <i class="bi bi-arrow-left-right"
+                   [class.text-primary]="activeOperationTab === 'transfer'"
+                   [class.text-muted]="activeOperationTab !== 'transfer'"></i>
+                <span>Virement</span>
+              </button>
+            </li>
+          </ul>
+
+          <!-- Corps du modal : formulaire selon l'onglet actif -->
+          <div class="modal-body">
+
+            <!--
+              Bandeau d'erreur PERSISTANT (contrairement au toast qui disparaît).
+              L'utilisateur peut ainsi relire l'erreur en tapant sa correction.
+            -->
+            <div *ngIf="operationError"
+                 class="alert alert-danger d-flex align-items-start gap-2 mb-3"
+                 role="alert">
+              <i class="bi bi-x-circle-fill flex-shrink-0 mt-1" aria-hidden="true"></i>
+              <div>
+                <strong class="d-block mb-1">Échec de l'opération</strong>
+                <span>{{ operationError }}</span>
+              </div>
+            </div>
+
+            <!--
+              ═════════════════════════════════════════════════════
+              ONGLET 1 : CRÉDIT (ajout de fonds)
+              ═════════════════════════════════════════════════════
+            -->
+            <form *ngIf="activeOperationTab === 'credit'"
+                  [formGroup]="creditForm"
+                  (ngSubmit)="onSubmitCredit()"
+                  novalidate>
+
+              <!-- Alerte contextuelle : explique l'effet de l'opération -->
+              <div class="alert d-flex align-items-center gap-2 mb-3"
+                   style="background: var(--success-light);
+                          border-left: 4px solid var(--success);">
+                <i class="bi bi-info-circle-fill" style="color: var(--success);"></i>
+                <div>
+                  <small style="color: #14532d;">
+                    Le montant sera <strong>ajouté</strong> au solde du compte.
+                  </small>
+                </div>
+              </div>
+
+              <!-- Montant -->
+              <div class="mb-3">
+                <label for="creditAmount" class="form-label" style="font-weight: 500;">
+                  Montant à créditer <span class="text-danger">*</span>
+                </label>
+                <div class="input-group">
+                  <input type="number"
+                         id="creditAmount"
+                         class="form-control form-control-lg"
+                         formControlName="amount"
+                         placeholder="0.00"
+                         step="0.01"
+                         min="0.01"
+                         max="1000000"
+                         [class.is-invalid]="creditAmount.invalid && creditAmount.touched"/>
+                  <span class="input-group-text">€</span>
+                </div>
+                <div class="invalid-feedback d-block"
+                     *ngIf="creditAmount.invalid && creditAmount.touched">
+                  <div *ngIf="creditAmount.hasError('required')">
+                    Le montant est obligatoire.
+                  </div>
+                  <div *ngIf="creditAmount.hasError('min')">
+                    Le montant doit être supérieur à 0.
+                  </div>
+                  <div *ngIf="creditAmount.hasError('max')">
+                    Le montant ne peut pas dépasser 1 000 000 €.
+                  </div>
+                </div>
+              </div>
+
+              <!-- Description -->
+              <div class="mb-3">
+                <label for="creditDescription" class="form-label" style="font-weight: 500;">
+                  Description <span class="text-danger">*</span>
+                </label>
+                <input type="text"
+                       id="creditDescription"
+                       class="form-control"
+                       formControlName="description"
+                       placeholder="Ex : Salaire, Remboursement, Dépôt..."
+                       maxlength="200"
+                       [class.is-invalid]="creditDescription.invalid && creditDescription.touched"/>
+                <div class="invalid-feedback"
+                     *ngIf="creditDescription.invalid && creditDescription.touched">
+                  <div *ngIf="creditDescription.hasError('required')">
+                    La description est obligatoire.
+                  </div>
+                  <div *ngIf="creditDescription.hasError('minlength')">
+                    Au moins 2 caractères requis.
+                  </div>
+                  <div *ngIf="creditDescription.hasError('maxlength')">
+                    200 caractères maximum.
+                  </div>
+                </div>
+              </div>
+
+              <!-- Boutons d'action -->
+              <div class="d-flex justify-content-end gap-2 mt-4">
+                <button type="button"
+                        class="btn btn-outline-secondary"
+                        (click)="closeOperationModal()"
+                        [disabled]="submittingOperation">
+                  Annuler
+                </button>
+                <button type="submit"
+                        class="btn btn-success d-flex align-items-center gap-2"
+                        [disabled]="creditForm.invalid || submittingOperation">
+                  <span *ngIf="submittingOperation"
+                        class="spinner-border spinner-border-sm"
+                        role="status"
+                        aria-hidden="true"></span>
+                  <i *ngIf="!submittingOperation" class="bi bi-check-lg"></i>
+                  <span>{{ submittingOperation ? 'Traitement...' : 'Créditer' }}</span>
+                </button>
+              </div>
+            </form>
+
+            <!--
+              ═════════════════════════════════════════════════════
+              ONGLET 2 : DÉBIT (retrait de fonds)
+              ═════════════════════════════════════════════════════
+            -->
+            <form *ngIf="activeOperationTab === 'debit'"
+                  [formGroup]="debitForm"
+                  (ngSubmit)="onSubmitDebit()"
+                  novalidate>
+
+              <!-- Alerte contextuelle : avertit l'utilisateur -->
+              <div class="alert d-flex align-items-center gap-2 mb-3"
+                   style="background: var(--danger-light);
+                          border-left: 4px solid var(--danger);">
+                <i class="bi bi-exclamation-triangle-fill" style="color: var(--danger);"></i>
+                <div>
+                  <small style="color: #7f1d1d;">
+                    Le montant sera <strong>déduit</strong> du solde du compte.
+                  </small>
+                </div>
+              </div>
+
+              <!-- Montant -->
+              <div class="mb-3">
+                <label for="debitAmount" class="form-label" style="font-weight: 500;">
+                  Montant à débiter <span class="text-danger">*</span>
+                </label>
+                <div class="input-group">
+                  <input type="number"
+                         id="debitAmount"
+                         class="form-control form-control-lg"
+                         formControlName="amount"
+                         placeholder="0.00"
+                         step="0.01"
+                         min="0.01"
+                         max="1000000"
+                         [class.is-invalid]="debitAmount.invalid && debitAmount.touched"/>
+                  <span class="input-group-text">€</span>
+                </div>
+                <!-- Hint : rappel du solde disponible pour aider la saisie -->
+                <small class="text-muted d-block mt-1">
+                  <i class="bi bi-info-circle me-1"></i>
+                  Solde disponible : {{ account.balance | currency:'EUR':'symbol':'1.2-2' }}
+                </small>
+                <div class="invalid-feedback d-block"
+                     *ngIf="debitAmount.invalid && debitAmount.touched">
+                  <div *ngIf="debitAmount.hasError('required')">
+                    Le montant est obligatoire.
+                  </div>
+                  <div *ngIf="debitAmount.hasError('min')">
+                    Le montant doit être supérieur à 0.
+                  </div>
+                  <div *ngIf="debitAmount.hasError('max')">
+                    Le montant ne peut pas dépasser 1 000 000 €.
+                  </div>
+                </div>
+              </div>
+
+              <!-- Description -->
+              <div class="mb-3">
+                <label for="debitDescription" class="form-label" style="font-weight: 500;">
+                  Description <span class="text-danger">*</span>
+                </label>
+                <input type="text"
+                       id="debitDescription"
+                       class="form-control"
+                       formControlName="description"
+                       placeholder="Ex : Retrait, Achat, Facture..."
+                       maxlength="200"
+                       [class.is-invalid]="debitDescription.invalid && debitDescription.touched"/>
+                <div class="invalid-feedback"
+                     *ngIf="debitDescription.invalid && debitDescription.touched">
+                  <div *ngIf="debitDescription.hasError('required')">
+                    La description est obligatoire.
+                  </div>
+                  <div *ngIf="debitDescription.hasError('minlength')">
+                    Au moins 2 caractères requis.
+                  </div>
+                  <div *ngIf="debitDescription.hasError('maxlength')">
+                    200 caractères maximum.
+                  </div>
+                </div>
+              </div>
+
+              <!-- Boutons d'action -->
+              <div class="d-flex justify-content-end gap-2 mt-4">
+                <button type="button"
+                        class="btn btn-outline-secondary"
+                        (click)="closeOperationModal()"
+                        [disabled]="submittingOperation">
+                  Annuler
+                </button>
+                <button type="submit"
+                        class="btn btn-danger d-flex align-items-center gap-2"
+                        [disabled]="debitForm.invalid || submittingOperation">
+                  <span *ngIf="submittingOperation"
+                        class="spinner-border spinner-border-sm"
+                        role="status"
+                        aria-hidden="true"></span>
+                  <i *ngIf="!submittingOperation" class="bi bi-arrow-up-circle-fill"></i>
+                  <span>{{ submittingOperation ? 'Traitement...' : 'Débiter' }}</span>
+                </button>
+              </div>
+            </form>
+
+            <!--
+              ═════════════════════════════════════════════════════
+              ONGLET 3 : VIREMENT (transfert entre comptes)
+              ═════════════════════════════════════════════════════
+            -->
+            <form *ngIf="activeOperationTab === 'transfer'"
+                  [formGroup]="transferForm"
+                  (ngSubmit)="onSubmitTransfer()"
+                  novalidate>
+
+              <!-- Alerte contextuelle : rappelle la direction du flux -->
+              <div class="alert d-flex align-items-center gap-2 mb-3"
+                   style="background: var(--brand-primary-light);
+                          border-left: 4px solid var(--brand-primary);">
+                <i class="bi bi-info-circle-fill" style="color: var(--brand-primary);"></i>
+                <div>
+                  <small style="color: var(--brand-primary-hover);">
+                    Depuis <strong>{{ account.customerDto.name }}</strong>
+                    vers un autre compte.
+                  </small>
+                </div>
+              </div>
+
+              <!-- ID du compte destinataire -->
+              <div class="mb-3">
+                <label for="transferDestination" class="form-label" style="font-weight: 500;">
+                  ID du compte destinataire <span class="text-danger">*</span>
+                </label>
+                <input type="text"
+                       id="transferDestination"
+                       class="form-control text-mono"
+                       formControlName="accountDestination"
+                       placeholder="Ex : 01097c21-c744-4b6b-..."
+                       [class.is-invalid]="transferDestination.invalid && transferDestination.touched"/>
+                <small class="text-muted d-block mt-1">
+                  <i class="bi bi-info-circle me-1"></i>
+                  L'UUID complet du compte cible (visible dans la liste au survol).
+                </small>
+                <div class="invalid-feedback d-block"
+                     *ngIf="transferDestination.invalid && transferDestination.touched">
+                  <div *ngIf="transferDestination.hasError('required')">
+                    L'ID du compte destinataire est obligatoire.
+                  </div>
+                  <div *ngIf="transferDestination.hasError('minlength')">
+                    L'ID est trop court.
+                  </div>
+                </div>
+              </div>
+
+              <!-- Montant -->
+              <div class="mb-3">
+                <label for="transferAmount" class="form-label" style="font-weight: 500;">
+                  Montant à transférer <span class="text-danger">*</span>
+                </label>
+                <div class="input-group">
+                  <input type="number"
+                         id="transferAmount"
+                         class="form-control form-control-lg"
+                         formControlName="amount"
+                         placeholder="0.00"
+                         step="0.01"
+                         min="0.01"
+                         max="1000000"
+                         [class.is-invalid]="transferAmount.invalid && transferAmount.touched"/>
+                  <span class="input-group-text">€</span>
+                </div>
+                <small class="text-muted d-block mt-1">
+                  <i class="bi bi-info-circle me-1"></i>
+                  Solde disponible : {{ account.balance | currency:'EUR':'symbol':'1.2-2' }}
+                </small>
+                <div class="invalid-feedback d-block"
+                     *ngIf="transferAmount.invalid && transferAmount.touched">
+                  <div *ngIf="transferAmount.hasError('required')">
+                    Le montant est obligatoire.
+                  </div>
+                  <div *ngIf="transferAmount.hasError('min')">
+                    Le montant doit être supérieur à 0.
+                  </div>
+                  <div *ngIf="transferAmount.hasError('max')">
+                    Le montant ne peut pas dépasser 1 000 000 €.
+                  </div>
+                </div>
+              </div>
+
+              <!-- Motif du virement -->
+              <div class="mb-3">
+                <label for="transferDescription" class="form-label" style="font-weight: 500;">
+                  Motif du virement <span class="text-danger">*</span>
+                </label>
+                <input type="text"
+                       id="transferDescription"
+                       class="form-control"
+                       formControlName="description"
+                       placeholder="Ex : Loyer, Remboursement, Cadeau..."
+                       maxlength="200"
+                       [class.is-invalid]="transferDescription.invalid && transferDescription.touched"/>
+                <div class="invalid-feedback"
+                     *ngIf="transferDescription.invalid && transferDescription.touched">
+                  <div *ngIf="transferDescription.hasError('required')">
+                    Le motif est obligatoire.
+                  </div>
+                  <div *ngIf="transferDescription.hasError('minlength')">
+                    Au moins 2 caractères requis.
+                  </div>
+                  <div *ngIf="transferDescription.hasError('maxlength')">
+                    200 caractères maximum.
+                  </div>
+                </div>
+              </div>
+
+              <!-- Boutons d'action -->
+              <div class="d-flex justify-content-end gap-2 mt-4">
+                <button type="button"
+                        class="btn btn-outline-secondary"
+                        (click)="closeOperationModal()"
+                        [disabled]="submittingOperation">
+                  Annuler
+                </button>
+                <button type="submit"
+                        class="btn btn-primary d-flex align-items-center gap-2"
+                        [disabled]="transferForm.invalid || submittingOperation">
+                  <span *ngIf="submittingOperation"
+                        class="spinner-border spinner-border-sm"
+                        role="status"
+                        aria-hidden="true"></span>
+                  <i *ngIf="!submittingOperation" class="bi bi-arrow-left-right"></i>
+                  <span>{{ submittingOperation ? 'Traitement...' : 'Effectuer le virement' }}</span>
+                </button>
+              </div>
+            </form>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
+</div>

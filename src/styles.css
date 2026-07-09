@@ -1,0 +1,625 @@
+/*
+  ═══════════════════════════════════════════════════════════════════
+  DIGITAL BANKING - DESIGN SYSTEM 2026
+  ═══════════════════════════════════════════════════════════════════
+
+  Fondations visuelles réutilisables dans toute l'application.
+  Basé sur les tendances design 2026 :
+    - Glassmorphism
+    - Neomorphism subtil
+    - Typography scale expressif
+    - Micro-interactions fluides
+    - Palette contextuelle
+*/
+
+/* ─────────────────────────────────────────────────────────────
+   VARIABLES DE DESIGN SYSTEM
+   Toutes les valeurs centralisées pour une cohérence maximale.
+   Modifier une valeur ici l'applique partout dans l'app.
+   ───────────────────────────────────────────────────────────── */
+:root {
+  /* Palette moderne : bleu profond + accents chauds */
+  --brand-primary: #4f46e5;         /* Indigo profond */
+  --brand-primary-hover: #4338ca;
+  --brand-primary-light: #eef2ff;
+  --brand-secondary: #06b6d4;       /* Cyan moderne */
+  --brand-accent: #f59e0b;          /* Amber pour attirer l'attention */
+
+  /* Sémantique */
+  --success: #10b981;
+  --success-light: #d1fae5;
+  --danger: #ef4444;
+  --danger-light: #fee2e2;
+  --warning: #f59e0b;
+  --info: #3b82f6;
+
+  /* Neutres modernes (chauds, pas gris flat) */
+  --neutral-50: #fafaf9;
+  --neutral-100: #f5f5f4;
+  --neutral-200: #e7e5e4;
+  --neutral-300: #d6d3d1;
+  --neutral-400: #a8a29e;
+  --neutral-500: #78716c;
+  --neutral-600: #57534e;
+  --neutral-700: #44403c;
+  --neutral-800: #292524;
+  --neutral-900: #1c1917;
+
+  /* Ombres multi-niveaux (élévation en Material-like) */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.04);
+  --shadow-lg: 0 12px 24px rgba(0, 0, 0, 0.10), 0 4px 8px rgba(0, 0, 0, 0.06);
+  --shadow-xl: 0 24px 48px rgba(0, 0, 0, 0.15), 0 8px 16px rgba(0, 0, 0, 0.08);
+  --shadow-glow: 0 0 24px rgba(79, 70, 229, 0.15);
+
+  /* Radius : arrondis modernes, pas trop timides */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  /* Transitions : courbes naturelles, pas linéaires */
+  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-base: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: 400ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   TYPOGRAPHIE MODERNE
+   Sans-serif système = perf max + rendu natif optimal
+   ───────────────────────────────────────────────────────────── */
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter",
+  Roboto, Helvetica, Arial, sans-serif;
+  background: linear-gradient(135deg, #f5f7fa 0%, #e9edf3 100%);
+  min-height: 100vh;
+  color: var(--neutral-800);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Titres expressifs : poids fort, letter-spacing serré */
+h1, h2, h3, h4, h5 {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--neutral-900);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   CARDS MODERNES : ombre douce + pas de bordure
+   ───────────────────────────────────────────────────────────── */
+.card {
+  border: none !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: var(--shadow-md) !important;
+  overflow: hidden;
+  transition: box-shadow var(--transition-base);
+  background: white;
+}
+
+.card:hover {
+  box-shadow: var(--shadow-lg) !important;
+}
+
+/*
+  En-tête de card avec gradient au lieu de couleur plate.
+  → Ambiance premium immédiate.
+*/
+.card-header.bg-primary {
+  background: linear-gradient(135deg, var(--brand-primary) 0%, #6366f1 100%) !important;
+  border-bottom: none !important;
+  padding: 1.25rem 1.5rem !important;
+}
+
+.card-header h4 {
+  color: white;
+  font-weight: 700;
+  margin: 0;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   BADGES MODERNES : plus de padding, plus arrondis
+   ───────────────────────────────────────────────────────────── */
+.badge {
+  padding: 0.4em 0.8em !important;
+  font-weight: 600 !important;
+  border-radius: var(--radius-full) !important;
+  font-size: 0.75em !important;
+  letter-spacing: 0.02em;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   BOUTONS 2026 : subtile élévation au survol
+   ───────────────────────────────────────────────────────────── */
+.btn {
+  border-radius: var(--radius-md) !important;
+  font-weight: 500 !important;
+  transition: all var(--transition-fast) !important;
+  padding: 0.5rem 1rem;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+
+.btn:active {
+  transform: translateY(0);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--brand-primary) 0%, #6366f1 100%) !important;
+  border: none !important;
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, var(--brand-primary-hover) 0%, #5b58d0 100%) !important;
+  box-shadow: var(--shadow-glow);
+}
+
+.btn-danger {
+  background: linear-gradient(135deg, var(--danger) 0%, #f87171 100%) !important;
+  border: none !important;
+}
+
+/*
+  Boutons "outline" : garde le look moderne
+  avec bordure subtile et fond au survol
+*/
+.btn-outline-primary {
+  border: 1.5px solid var(--brand-primary) !important;
+  color: var(--brand-primary) !important;
+}
+
+.btn-outline-primary:hover {
+  background: var(--brand-primary-light) !important;
+  color: var(--brand-primary) !important;
+  border-color: var(--brand-primary) !important;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   INPUTS MODERNES : focus glow, radius, transitions
+   ───────────────────────────────────────────────────────────── */
+.form-control {
+  border-radius: var(--radius-md) !important;
+  border: 1.5px solid var(--neutral-200) !important;
+  padding: 0.6rem 0.9rem !important;
+  transition: all var(--transition-fast) !important;
+  font-size: 0.95rem;
+}
+
+.form-control:focus {
+  border-color: var(--brand-primary) !important;
+  box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1) !important;
+}
+
+.form-control.is-invalid {
+  border-color: var(--danger) !important;
+}
+
+.form-control.is-invalid:focus {
+  box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1) !important;
+}
+
+/* Input group : cohérence visuelle avec les form-control */
+.input-group-text {
+  border-radius: var(--radius-md) !important;
+  border: 1.5px solid var(--neutral-200) !important;
+  background: white !important;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   TABLES MODERNES : espacement généreux, hover subtil
+   ───────────────────────────────────────────────────────────── */
+.table {
+  margin-bottom: 0 !important;
+}
+
+.table > thead {
+  background: linear-gradient(180deg, var(--neutral-50) 0%, white 100%);
+}
+
+.table > thead > tr > th {
+  border-bottom: 2px solid var(--neutral-200) !important;
+  font-weight: 600 !important;
+  font-size: 0.75rem !important;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--neutral-600) !important;
+  padding: 1rem !important;
+}
+
+.table > tbody > tr > td {
+  padding: 1rem !important;
+  vertical-align: middle;
+  border-color: var(--neutral-100) !important;
+}
+
+/*
+  Hover row : léger fond bleu, cursor pointer si cliquable
+  → Signale visuellement l'interactivité
+*/
+.table-hover tbody tr {
+  transition: background-color var(--transition-fast);
+}
+
+.table-hover tbody tr:hover {
+  background-color: var(--brand-primary-light) !important;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   MODAL 2026 : glassmorphism sur le backdrop
+   ───────────────────────────────────────────────────────────── */
+.modal-backdrop {
+  backdrop-filter: blur(4px);
+  background: rgba(28, 25, 23, 0.5) !important;
+}
+
+.modal-content {
+  border: none !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: var(--shadow-xl) !important;
+  overflow: hidden;
+}
+
+.modal-header {
+  padding: 1.25rem 1.5rem !important;
+  border-bottom: 1px solid var(--neutral-100) !important;
+}
+
+.modal-header.bg-primary {
+  background: linear-gradient(135deg, var(--brand-primary) 0%, #6366f1 100%) !important;
+}
+
+.modal-header.bg-danger {
+  background: linear-gradient(135deg, var(--danger) 0%, #f87171 100%) !important;
+}
+
+.modal-body {
+  padding: 1.5rem !important;
+}
+
+.modal-footer {
+  padding: 1rem 1.5rem !important;
+  border-top: 1px solid var(--neutral-100) !important;
+  background: var(--neutral-50);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   ALERTS MODERNES : léger, sans bordure épaisse
+   ───────────────────────────────────────────────────────────── */
+.alert {
+  border: none !important;
+  border-radius: var(--radius-md) !important;
+  padding: 1rem 1.25rem !important;
+}
+
+.alert-danger {
+  background: var(--danger-light) !important;
+  color: #7f1d1d;
+  border-left: 4px solid var(--danger) !important;
+}
+
+.alert-success {
+  background: var(--success-light) !important;
+  color: #14532d;
+  border-left: 4px solid var(--success) !important;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   PAGINATION MODERNE
+   ───────────────────────────────────────────────────────────── */
+.pagination {
+  gap: 0.25rem;
+}
+
+.page-link {
+  border: none !important;
+  border-radius: var(--radius-md) !important;
+  color: var(--neutral-600) !important;
+  font-weight: 500;
+  min-width: 36px;
+  text-align: center;
+  transition: all var(--transition-fast) !important;
+}
+
+.page-link:hover {
+  background: var(--brand-primary-light) !important;
+  color: var(--brand-primary) !important;
+}
+
+.page-item.active .page-link {
+  background: var(--brand-primary) !important;
+  color: white !important;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   BREADCRUMB MODERNE
+   ───────────────────────────────────────────────────────────── */
+.breadcrumb {
+  background: none !important;
+  padding: 0 !important;
+  margin-bottom: 1.5rem !important;
+  font-size: 0.875rem;
+}
+
+.breadcrumb-item a {
+  color: var(--neutral-500);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+.breadcrumb-item a:hover {
+  color: var(--brand-primary);
+}
+
+.breadcrumb-item.active {
+  color: var(--neutral-800) !important;
+  font-weight: 500;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   ANIMATIONS UTILITAIRES
+   ───────────────────────────────────────────────────────────── */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp var(--transition-slow) both;
+}
+
+.animate-fade-in {
+  animation: fadeIn var(--transition-base) both;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   ÉLÉMENTS SPÉCIFIQUES
+   ───────────────────────────────────────────────────────────── */
+
+/* UUID monospace : plus lisible */
+.text-mono {
+  font-family: "SF Mono", Monaco, "Cascadia Code", "Roboto Mono", monospace;
+  font-size: 0.875em;
+  color: var(--neutral-500);
+  background: var(--neutral-100);
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--radius-sm);
+}
+
+/* Stat card : affichage de KPI */
+.stat-card {
+  padding: 1.5rem;
+  border-radius: var(--radius-lg);
+  background: white;
+  box-shadow: var(--shadow-sm);
+  transition: all var(--transition-base);
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.stat-value {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--neutral-900);
+}
+
+.stat-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--neutral-500);
+  font-weight: 600;
+}
+
+/* Empty state illustré */
+.empty-state {
+  padding: 3rem 1rem;
+  text-align: center;
+}
+
+.empty-state-icon {
+  font-size: 3rem;
+  color: var(--neutral-300);
+  margin-bottom: 1rem;
+  display: block;
+}
+
+.empty-state-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--neutral-700);
+  margin-bottom: 0.5rem;
+}
+
+.empty-state-description {
+  color: var(--neutral-500);
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+/*
+  ═══════════════════════════════════════════════════════════════
+  NAVBAR - Styles design 2026
+  ═══════════════════════════════════════════════════════════════
+
+  Nécessite les variables CSS globales définies dans styles.css :
+  --brand-primary, --brand-secondary, --neutral-*, --radius-*, --shadow-*
+*/
+
+/* ─────────────────────────────────────────────────────────
+   Container principal : effet glassmorphism
+   ───────────────────────────────────────────────────────── */
+.app-navbar {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--neutral-200);
+  padding: 0.75rem 0;
+  z-index: 1030;
+}
+
+/* ─────────────────────────────────────────────────────────
+   LOGO : pastille gradient + texte en dégradé
+   ───────────────────────────────────────────────────────── */
+.app-brand {
+  font-weight: 700;
+  font-size: 1.15rem;
+  text-decoration: none;
+}
+
+.app-brand-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  background: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-secondary) 100%);
+  border-radius: var(--radius-md);
+  color: white;
+  box-shadow: var(--shadow-sm);
+  font-size: 1.1rem;
+}
+
+.app-brand-text {
+  background: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-secondary) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ─────────────────────────────────────────────────────────
+   BOUTON HAMBURGER (mobile)
+   ───────────────────────────────────────────────────────── */
+.app-burger-icon {
+  font-size: 1.5rem;
+  color: var(--neutral-700);
+}
+
+/* ─────────────────────────────────────────────────────────
+   LIENS DE NAVIGATION
+   ───────────────────────────────────────────────────────── */
+.app-nav-link {
+  border-radius: var(--radius-md);
+  font-weight: 500;
+  font-size: 0.9rem;
+  color: var(--neutral-600) !important;
+  padding: 0.5rem 0.9rem !important;
+  transition: all var(--transition-fast);
+}
+
+/* Hover : fond gris léger sur liens non actifs */
+.app-nav-link:hover:not(.active) {
+  background: var(--neutral-100);
+  color: var(--neutral-900) !important;
+}
+
+/* Actif : pastille bleue claire + texte bleu de marque */
+.app-nav-link.active {
+  background: var(--brand-primary-light);
+  color: var(--brand-primary) !important;
+}
+
+/* ─────────────────────────────────────────────────────────
+   SÉPARATEUR VERTICAL (desktop uniquement)
+   ───────────────────────────────────────────────────────── */
+.app-nav-divider {
+  width: 1px;
+  height: 24px;
+  background: var(--neutral-200);
+  margin: 0 0.5rem;
+}
+
+/* ─────────────────────────────────────────────────────────
+   MENU UTILISATEUR
+   ───────────────────────────────────────────────────────── */
+.app-user-menu {
+  border-radius: var(--radius-md);
+  font-weight: 500;
+  color: var(--neutral-700) !important;
+  transition: all var(--transition-fast);
+  text-decoration: none;
+}
+
+.app-user-menu:hover {
+  background: var(--neutral-100);
+}
+
+.app-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  background: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-secondary) 100%);
+  border-radius: var(--radius-full);
+  color: white;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.app-user-name {
+  font-size: 0.9rem;
+}
+
+.app-chevron {
+  font-size: 0.75rem;
+}
+
+/* ─────────────────────────────────────────────────────────
+   DROPDOWN UTILISATEUR
+   ───────────────────────────────────────────────────────── */
+.app-user-dropdown {
+  border: none;
+  box-shadow: var(--shadow-lg);
+  border-radius: var(--radius-md);
+  padding: 0.5rem;
+  margin-top: 0.5rem;
+  min-width: 200px;
+}
+
+.app-user-dropdown .dropdown-item {
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  transition: all var(--transition-fast);
+}
+
+.app-user-dropdown .dropdown-item:hover {
+  background: var(--brand-primary-light);
+  color: var(--brand-primary);
+}
+
+/* Item destructif : hover en rouge léger */
+.app-user-dropdown .app-logout {
+  color: var(--danger);
+}
+
+.app-user-dropdown .app-logout:hover {
+  background: var(--danger-light);
+  color: var(--danger);
+}
+
+.app-user-dropdown .dropdown-divider {
+  margin: 0.25rem 0;
+  border-color: var(--neutral-100);
+}

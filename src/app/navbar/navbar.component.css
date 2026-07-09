@@ -1,0 +1,264 @@
+/*
+  ═══════════════════════════════════════════════════════════════
+  NAVBAR - Glassmorphism sombre (design 2026)
+  ═══════════════════════════════════════════════════════════════
+
+  Principe :
+    - Fond sombre semi-transparent (rgba slate-900 à 85%)
+    - Backdrop-filter blur → floute ce qui passe DERRIÈRE la navbar
+      (visible quand on scroll : le contenu défile en floutant)
+    - Bordure basse subtile pour séparer sans être agressif
+    - Texte clair, item actif en indigo lumineux
+
+  Compatibilité :
+    - backdrop-filter : Chrome, Safari, Firefox 103+ ✅
+    - Fallback : la couleur unie s'affiche si non supporté
+*/
+
+/* ── Conteneur principal ── */
+.app-navbar {
+  /*
+    rgba(15, 23, 42, 0.85) = slate-900 à 85% d'opacité.
+    Le 0.85 laisse assez transparaître pour que le blur soit visible,
+    sans que le texte du contenu par-dessous pollue la lisibilité.
+  */
+  background: rgba(15, 23, 42, 0.85) !important;
+
+  /*
+    backdrop-filter : floute ce qui est DERRIÈRE l'élément.
+    18px = flou marqué mais pas exagéré (le contenu reste devinable).
+    saturate(180%) : booste les couleurs floutées pour un rendu plus vivant
+    (astuce d'Apple pour la barre translucide de macOS).
+  */
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%); /* Support Safari */
+
+  /*
+    Bordure basse très fine et blanche translucide : sépare la navbar
+    du contenu sans casser l'effet "flottant".
+  */
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+
+  /*
+    Ombre portée SOUS la navbar (très légère) pour renforcer
+    la sensation de "flotte au-dessus du contenu".
+  */
+  box-shadow: 0 1px 20px rgba(0, 0, 0, 0.15);
+
+  /* Padding vertical un peu généreux pour laisser respirer */
+  padding: 0.75rem 0;
+
+  /* Transition douce si on change la classe (future feature scroll) */
+  transition: background var(--transition-fast),
+  backdrop-filter var(--transition-fast);
+}
+
+/* ── LOGO ── */
+.app-brand {
+  text-decoration: none;
+  transition: opacity var(--transition-fast);
+}
+
+.app-brand:hover {
+  opacity: 0.85;
+}
+
+/* Pastille icône du logo */
+.app-brand-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  /*
+    Gradient indigo → cyan : signature de la marque.
+    Reste vif sur fond sombre → attire l'œil.
+  */
+  background: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-secondary) 100%);
+  color: white;
+  font-size: 1.1rem;
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
+}
+
+/* Texte du logo : blanc pur pour se démarquer sur le sombre */
+.app-brand-text {
+  color: white;
+  font-weight: 700;
+  font-size: 1.1rem;
+  letter-spacing: -0.02em;
+}
+
+/* ── BOUTON HAMBURGER (mobile) ── */
+.navbar-toggler {
+  color: white;
+  background: transparent;
+  box-shadow: none !important;
+}
+
+.navbar-toggler:focus {
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.2) !important;
+}
+
+.app-burger-icon {
+  color: white;
+  font-size: 1.5rem;
+}
+
+/* ── LIENS DE NAVIGATION ── */
+.app-nav-link {
+  /*
+    Couleur de base : gris clair mais pas blanc pur.
+    Le blanc pur est réservé à l'item actif → hiérarchie visuelle claire.
+  */
+  color: rgba(255, 255, 255, 0.7) !important;
+  font-weight: 500;
+  padding: 0.5rem 0.875rem !important;
+  border-radius: var(--radius-md);
+  transition: all var(--transition-fast);
+  position: relative;
+}
+
+/* Hover : légère surbrillance blanche + texte plus vif */
+.app-nav-link:hover {
+  color: white !important;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/*
+  Item actif : pastille indigo lumineuse.
+  Contraste maximum avec le fond sombre → impossible à rater.
+*/
+.app-nav-link.active {
+  color: white !important;
+  background: linear-gradient(135deg,
+  rgba(79, 70, 229, 0.9) 0%,
+  rgba(99, 102, 241, 0.9) 100%);
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.4);
+}
+
+.app-nav-link.active:hover {
+  /* Reste sur le gradient actif, pas de changement au hover */
+  background: linear-gradient(135deg,
+  rgba(79, 70, 229, 0.95) 0%,
+  rgba(99, 102, 241, 0.95) 100%);
+}
+
+/* Icônes des liens : légèrement plus opaques que le texte pour l'équilibre */
+.app-nav-link i {
+  font-size: 1rem;
+  opacity: 0.9;
+}
+
+/* ── SÉPARATEUR VERTICAL entre navigation et menu utilisateur ── */
+.app-nav-divider {
+  width: 1px;
+  height: 24px;
+  margin: 0 0.5rem;
+  background: rgba(255, 255, 255, 0.15);
+}
+
+/* ── MENU UTILISATEUR ── */
+.app-user-menu {
+  color: rgba(255, 255, 255, 0.9) !important;
+  border-radius: var(--radius-md);
+  transition: all var(--transition-fast);
+}
+
+.app-user-menu:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: white !important;
+}
+
+/* Avatar utilisateur (initiale) */
+.app-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-full);
+  /* Gradient inverse pour distinguer du logo */
+  background: linear-gradient(135deg, var(--brand-secondary) 0%, var(--brand-primary) 100%);
+  color: white;
+  font-weight: 700;
+  font-size: 0.85rem;
+  box-shadow: 0 2px 8px rgba(6, 182, 212, 0.35);
+}
+
+.app-user-name {
+  color: white;
+  font-weight: 500;
+  font-size: 0.9rem;
+}
+
+.app-chevron {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 0.75rem;
+  transition: transform var(--transition-fast);
+}
+
+/* Rotation du chevron quand le dropdown est ouvert */
+.app-user-menu[aria-expanded="true"] .app-chevron {
+  transform: rotate(180deg);
+}
+
+/* ── DROPDOWN UTILISATEUR ── */
+/*
+  Contrairement à la navbar, le dropdown reste blanc "solide" :
+  c'est un menu de contenu, il doit être ultra-lisible.
+*/
+.app-user-dropdown {
+  border: none;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  margin-top: 0.5rem;
+  padding: 0.5rem;
+  min-width: 220px;
+}
+
+.app-user-dropdown .dropdown-item {
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  transition: background var(--transition-fast);
+}
+
+.app-user-dropdown .dropdown-item:hover {
+  background: var(--neutral-50);
+}
+
+/* Item Déconnexion en rouge (action destructive) */
+.app-logout {
+  color: var(--danger) !important;
+}
+
+.app-logout:hover {
+  background: var(--danger-light) !important;
+  color: var(--danger) !important;
+}
+
+.app-logout i {
+  color: var(--danger);
+}
+
+/* ── COLLAPSE MOBILE ── */
+/*
+  Sur mobile, la navbar déployée doit rester sombre et cohérente.
+*/
+@media (max-width: 991.98px) {
+  .navbar-collapse {
+    background: rgba(15, 23, 42, 0.6);
+    border-radius: var(--radius-md);
+    padding: 1rem;
+    margin-top: 0.75rem;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  .app-nav-divider {
+    width: 100%;
+    height: 1px;
+    margin: 0.5rem 0;
+  }
+}

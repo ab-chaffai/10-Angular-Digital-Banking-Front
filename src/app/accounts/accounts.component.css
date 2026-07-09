@@ -1,0 +1,34 @@
+/*
+  Onglets modernes du modal d'opérations.
+  Design 2026 : soulignement animé au lieu du fond coloré Bootstrap.
+  Subtil, élégant, focus sur le contenu.
+*/
+.nav-tabs {
+  gap: 0.5rem;
+}
+
+.nav-tabs .nav-link {
+  border: none !important;
+  border-bottom: 2px solid transparent !important;
+  color: var(--neutral-500) !important;
+  font-weight: 500;
+  padding: 0.75rem 1rem !important;
+  border-radius: 0 !important;
+  transition: all var(--transition-fast);
+  background: transparent !important;
+}
+
+.nav-tabs .nav-link:hover:not(.active):not(:disabled) {
+  color: var(--neutral-800) !important;
+  border-bottom-color: var(--neutral-200) !important;
+}
+
+.nav-tabs .nav-link.active {
+  color: var(--neutral-900) !important;
+  border-bottom-color: var(--brand-primary) !important;
+}
+
+.nav-tabs .nav-link:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

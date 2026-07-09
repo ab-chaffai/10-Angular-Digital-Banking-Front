@@ -1,0 +1,226 @@
+# ============================================================
+#  GITIGNORE UNIVERSEL — Java / Web / IntelliJ / Maven / Node
+# ============================================================
+
+
+# ------------------------------------------------------------
+# JAVA — Compilé
+# ------------------------------------------------------------
+*.class
+*.jar
+*.war
+*.ear
+*.nar
+*.zip
+*.tar.gz
+*.rar
+target/
+out/
+build/
+
+
+# ------------------------------------------------------------
+# MAVEN
+# ------------------------------------------------------------
+.mvn/
+mvnw
+mvnw.cmd
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+
+
+# ------------------------------------------------------------
+# GRADLE
+# ------------------------------------------------------------
+.gradle/
+gradle/
+gradlew
+gradlew.bat
+!gradle/wrapper/gradle-wrapper.jar
+
+
+# ------------------------------------------------------------
+# SERVEURS — NE JAMAIS VERSIONNER
+# ------------------------------------------------------------
+apache-tomcat*/
+tomcat*/
+**/logs/
+**/temp/
+**/work/
+
+
+# ------------------------------------------------------------
+# INTELLIJ IDEA
+# ------------------------------------------------------------
+.idea/
+*.iml
+*.ipr
+*.iws
+out/
+.idea_modules/
+
+
+# ------------------------------------------------------------
+# ECLIPSE
+# ------------------------------------------------------------
+.classpath
+.project
+.settings/
+.factorypath
+bin/
+
+
+# ------------------------------------------------------------
+# VSCODE
+# ------------------------------------------------------------
+.vscode/
+*.code-workspace
+
+
+# ------------------------------------------------------------
+# NETBEANS
+# ------------------------------------------------------------
+nbproject/
+nbbuild/
+nbdist/
+nb-configuration.xml
+
+
+# ------------------------------------------------------------
+# NODE.JS / FRONTEND
+# ------------------------------------------------------------
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.npm
+.yarn/
+dist/
+.next/
+.nuxt/
+.cache/
+
+
+# ------------------------------------------------------------
+# ENVIRONNEMENT & SECRETS — CRITIQUE
+# ------------------------------------------------------------
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+secrets/
+credentials/
+
+
+# ------------------------------------------------------------
+# BASES DE DONNÉES LOCALES
+# ------------------------------------------------------------
+*.db
+*.sqlite
+*.sqlite3
+*.h2.db
+*.mv.db
+
+
+# ------------------------------------------------------------
+# LOGS & TEMPORAIRES
+# ------------------------------------------------------------
+*.log
+*.tmp
+*.temp
+*.swp
+*.bak
+*.orig
+logs/
+tmp/
+
+
+# ------------------------------------------------------------
+# SYSTÈME D'EXPLOITATION
+# ------------------------------------------------------------
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+
+# Linux
+*~
+.directory
+
+
+# ------------------------------------------------------------
+# DOCKER
+# ------------------------------------------------------------
+.dockerignore
+docker-compose.override.yml
+
+
+# ------------------------------------------------------------
+# COUVERTURE DE CODE & RAPPORTS
+# ------------------------------------------------------------
+*.exec
+jacoco.exec
+coverage/
+htmlcov/
+.nyc_output/
+
+# ─── Angular ─────────────────────────────────────────────
+/dist/
+/tmp/
+/out-tsc/
+/bazel-out/
+
+# ⚠️ CRUCIAL : le dossier de cache Angular ne doit JAMAIS être commité
+# Il fait des centaines de MB et est régénéré automatiquement
+/.angular/cache/
+/.angular/
+
+# ─── Dépendances ─────────────────────────────────────────
+/node_modules/
+npm-debug.log
+yarn-error.log
+
+# ─── Environnements IDE ──────────────────────────────────
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# ─── Environnements Node ─────────────────────────────────
+.env
+.env.local
+.env.*.local
+
+# ─── Tests ──────────────────────────────────────────────
+/coverage/
+/.nyc_output/
+
+# ─── Logs ───────────────────────────────────────────────
+*.log
+logs/
+
+# Build
+/dist/
+/tmp/
+/out-tsc/

@@ -1,0 +1,359 @@
+<!--
+  LISTE DES CLIENTS - Design 2026
+
+  Améliorations design apportées :
+    - Header avec titre expressif + description
+    - Bouton "Nouveau client" en position dominante (gradient)
+    - Barre de recherche avec meilleur contrast et focus glow
+    - Table avec espacement généreux et hover states
+    - Avatar coloré à côté du nom (identification rapide)
+    - Actions groupées avec meilleur alignement
+    - Empty state illustré au lieu d'un texte plat
+    - Animations subtiles à l'entrée
+-->
+
+<div class="container-fluid py-4 px-md-5 animate-fade-in" *ngIf="vm$ | async as vm">
+
+  <!--
+    HEADER DE PAGE
+    Titre grand format + description contextuelle + action principale.
+    Pattern courant sur toutes les apps modernes (Linear, Notion, Vercel).
+  -->
+  <div class="d-flex justify-content-between align-items-start mb-4 flex-wrap gap-3">
+    <div>
+      <h1 class="mb-1" style="font-size: 1.75rem;">Clients</h1>
+      <p class="text-muted mb-0">
+        Gérez les clients de votre banque numérique
+      </p>
+    </div>
+
+    <!-- Bouton principal avec gradient et icône expressive -->
+    <a *appHasRole="['SCOPE_ADMIN']"
+       [routerLink]="['/new-customer']"
+       class="btn btn-primary d-inline-flex align-items-center gap-2 px-3 py-2"
+       style="font-weight: 500;">
+      <i class="bi bi-person-plus-fill"></i>
+      <span>Nouveau client</span>
+    </a>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- ÉTAT 1 : Premier chargement                                   -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div *ngIf="!vm.hasLoadedOnce && vm.loading; else contentBlock"
+       class="text-center py-5">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Chargement...</span>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- CONTENU PRINCIPAL                                             -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <ng-template #contentBlock>
+    <div class="card">
+
+      <!--
+        Header de la card : plus léger que le bleu vif d'avant.
+        Fond blanc, indication du nombre en pill discret.
+      -->
+      <div class="p-4 border-bottom d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div class="d-flex align-items-center gap-3">
+          <div class="d-flex align-items-center justify-content-center"
+               style="width: 40px; height: 40px; background: var(--brand-primary-light);
+                      border-radius: var(--radius-md); color: var(--brand-primary);">
+            <i class="bi bi-people-fill fs-5"></i>
+          </div>
+          <div>
+            <h5 class="mb-0" style="font-weight: 600;">Liste des clients</h5>
+            <small class="text-muted">
+              {{ vm.customers.length }} client{{ vm.customers.length > 1 ? 's' : '' }}
+              au total
+            </small>
+          </div>
+        </div>
+
+        <!--
+          Barre de recherche : occupe 100% sur mobile, largeur fixe sur desktop.
+          Mini-spinner intégré pendant la recherche (subtil).
+        -->
+        <div class="input-group" style="max-width: 320px;">
+          <span class="input-group-text">
+            <i class="bi bi-search text-muted"></i>
+          </span>
+          <input
+            type="text"
+            class="form-control"
+            placeholder="Rechercher par nom..."
+            [(ngModel)]="keyword"
+            (ngModelChange)="onKeywordChange($event)"
+            aria-label="Rechercher un client par nom"
+          />
+          <span *ngIf="vm.loading" class="input-group-text">
+            <div class="spinner-border spinner-border-sm text-primary"
+                 role="status">
+              <span class="visually-hidden">Recherche...</span>
+            </div>
+          </span>
+          <button *ngIf="keyword"
+                  type="button"
+                  class="btn btn-outline-secondary"
+                  (click)="clearSearch()"
+                  aria-label="Effacer la recherche"
+                  style="border-left: none;">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bandeau d'erreur -->
+      <div *ngIf="vm.error"
+           class="alert alert-danger m-3 d-flex justify-content-between align-items-center"
+           role="alert">
+        <div class="d-flex align-items-center gap-2">
+          <i class="bi bi-exclamation-triangle-fill"></i>
+          <span><strong>Erreur :</strong> {{ vm.error }}</span>
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-danger" (click)="reload()">
+          <i class="bi bi-arrow-clockwise me-1"></i>
+          Réessayer
+        </button>
+      </div>
+
+      <!-- Tableau des clients -->
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead>
+          <tr>
+            <th scope="col">Client</th>
+            <th scope="col">Email</th>
+            <th scope="col" style="width: 80px;">ID</th>
+            <th scope="col" class="text-end" style="width: 160px;">Actions</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr *ngFor="let customer of vm.customers; trackBy: trackByCustomerId">
+
+            <!--
+              Client avec avatar coloré généré depuis l'initiale.
+              Pattern classique sur les apps SaaS modernes (Notion, Linear).
+            -->
+            <td>
+              <div class="d-flex align-items-center gap-3">
+                <div class="d-flex align-items-center justify-content-center flex-shrink-0"
+                     style="width: 36px; height: 36px;
+                              background: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-secondary) 100%);
+                              border-radius: var(--radius-full);
+                              color: white; font-weight: 600; font-size: 0.9rem;">
+                  {{ customer.name.charAt(0).toUpperCase() }}
+                </div>
+                <div>
+                  <div style="font-weight: 500; color: var(--neutral-900);">
+                    {{ customer.name }}
+                  </div>
+                </div>
+              </div>
+            </td>
+
+            <td>
+              <span class="text-muted">{{ customer.email }}</span>
+            </td>
+
+            <td>
+              <span class="text-mono">#{{ customer.id }}</span>
+            </td>
+
+            <td class="text-end">
+              <div class="d-inline-flex gap-1">
+
+                <!-- Voir les comptes : visible à tout user connecté -->
+                <a [routerLink]="['/customers', customer.id, 'accounts']"
+                   class="btn btn-sm btn-outline-primary d-inline-flex align-items-center justify-content-center"
+                   style="width: 36px; height: 36px; padding: 0;"
+                   title="Voir les comptes de ce client"
+                   [attr.aria-label]="'Voir les comptes de ' + customer.name">
+                  <i class="bi bi-credit-card-2-front-fill"></i>
+                </a>
+
+                <!-- Modifier : réservé aux admins -->
+                <a *appHasRole="['SCOPE_ADMIN']"
+                   [routerLink]="['/customers', customer.id, 'edit']"
+                   class="btn btn-sm btn-outline-primary d-inline-flex align-items-center justify-content-center"
+                   style="width: 36px; height: 36px; padding: 0;"
+                   title="Modifier ce client"
+                   [attr.aria-label]="'Modifier ' + customer.name">
+                  <i class="bi bi-pencil-square"></i>
+                </a>
+
+                <!-- Supprimer : réservé aux admins -->
+                <button *appHasRole="['SCOPE_ADMIN']"
+                        type="button"
+                        class="btn btn-sm btn-outline-danger d-inline-flex align-items-center justify-content-center"
+                        style="width: 36px; height: 36px; padding: 0;"
+                        title="Supprimer ce client"
+                        [attr.aria-label]="'Supprimer ' + customer.name"
+                        (click)="openDeleteModal(customer)">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+
+          <!--
+            EMPTY STATE MODERNE
+            Illustration + titre + description + action.
+            Beaucoup plus engageant qu'un simple "Aucun client".
+          -->
+          <tr *ngIf="vm.customers.length === 0 && !vm.loading">
+            <td colspan="4" class="p-0">
+              <div class="empty-state">
+                <i class="bi empty-state-icon"
+                   [class.bi-search]="keyword"
+                   [class.bi-people]="!keyword"></i>
+
+                <h6 class="empty-state-title">
+                  <ng-container *ngIf="keyword; else emptyTitle">
+                    Aucun résultat
+                  </ng-container>
+                  <ng-template #emptyTitle>
+                    Aucun client pour le moment
+                  </ng-template>
+                </h6>
+
+                <p class="empty-state-description">
+                  <ng-container *ngIf="keyword; else emptyDesc">
+                    Aucun client ne correspond à
+                    « <strong>{{ keyword }}</strong> ».
+                    Essayez avec un autre terme.
+                  </ng-container>
+                  <ng-template #emptyDesc>
+                    Commencez par ajouter votre premier client à la banque.
+                  </ng-template>
+                </p>
+
+                <a *ngIf="!keyword"
+                   [routerLink]="['/new-customer']"
+                   class="btn btn-primary mt-3">
+                  <i class="bi bi-person-plus-fill me-2"></i>
+                  Créer un client
+                </a>
+              </div>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </ng-template>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- MODAL DE SUPPRESSION (identique au précédent, hérite du CSS) -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <ng-container *ngIf="customerToDelete as customer">
+
+    <div class="modal-backdrop fade show"></div>
+
+    <div class="modal fade show d-block"
+         tabindex="-1"
+         role="dialog"
+         aria-labelledby="deleteModalTitle"
+         aria-modal="true"
+         (click)="cancelDelete()">
+
+      <div class="modal-dialog modal-dialog-centered animate-fade-in-up"
+           role="document"
+           (click)="$event.stopPropagation()">
+        <div class="modal-content">
+
+          <div class="modal-header bg-danger text-white">
+            <h5 class="modal-title d-flex align-items-center gap-2" id="deleteModalTitle">
+              <i class="bi bi-exclamation-triangle-fill"></i>
+              Supprimer le client
+            </h5>
+            <button type="button"
+                    class="btn-close btn-close-white"
+                    (click)="cancelDelete()"
+                    [disabled]="deleting"
+                    aria-label="Fermer">
+            </button>
+          </div>
+
+          <div class="modal-body">
+            <div *ngIf="deleteError"
+                 class="alert alert-danger d-flex align-items-start gap-2 mb-3"
+                 role="alert">
+              <i class="bi bi-x-circle-fill flex-shrink-0 mt-1" aria-hidden="true"></i>
+              <div>
+                <strong class="d-block mb-1">Échec de la suppression</strong>
+                <span>{{ deleteError }}</span>
+              </div>
+            </div>
+
+            <!--
+              Bloc avec avatar client mis en évidence.
+              Rassure sur QUI on est en train de supprimer.
+            -->
+            <div class="d-flex align-items-center gap-3 p-3 mb-3"
+                 style="background: var(--neutral-50); border-radius: var(--radius-md);">
+              <div class="d-flex align-items-center justify-content-center flex-shrink-0"
+                   style="width: 48px; height: 48px;
+                          background: linear-gradient(135deg, var(--danger) 0%, #f87171 100%);
+                          border-radius: var(--radius-full);
+                          color: white; font-weight: 700; font-size: 1.1rem;">
+                {{ customer.name.charAt(0).toUpperCase() }}
+              </div>
+              <div>
+                <div style="font-weight: 600; color: var(--neutral-900);">
+                  {{ customer.name }}
+                </div>
+                <small class="text-muted">{{ customer.email }}</small>
+              </div>
+            </div>
+
+            <p class="mb-2">
+              Êtes-vous sûr de vouloir supprimer ce client&nbsp;?
+            </p>
+            <p class="text-muted small mb-0 d-flex align-items-center gap-1">
+              <i class="bi bi-info-circle" aria-hidden="true"></i>
+              <span>Cette action est irréversible.</span>
+            </p>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button"
+                    class="btn btn-outline-secondary"
+                    (click)="cancelDelete()"
+                    [disabled]="deleting">
+              Annuler
+            </button>
+
+            <button type="button"
+                    class="btn btn-danger d-flex align-items-center gap-2"
+                    (click)="confirmDelete()"
+                    [disabled]="deleting">
+
+              <span *ngIf="deleting"
+                    class="spinner-border spinner-border-sm"
+                    role="status"
+                    aria-hidden="true"></span>
+
+              <i *ngIf="!deleting"
+                 [class]="deleteError ? 'bi bi-arrow-clockwise' : 'bi bi-trash'"
+                 aria-hidden="true"></i>
+
+              <span>
+                {{
+                  deleting
+                    ? 'Suppression...'
+                    : (deleteError ? 'Réessayer' : 'Supprimer')
+                }}
+              </span>
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</div>

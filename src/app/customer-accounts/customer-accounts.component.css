@@ -1,0 +1,29 @@
+/*
+  Cartes de compte cliquables.
+  Effet subtil au survol pour signaler l'interactivité.
+*/
+.account-card {
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  border: 1px solid var(--neutral-100);
+}
+
+.account-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+  border-color: var(--brand-primary);
+}
+
+.account-card:hover .bi-arrow-right-circle {
+  color: var(--brand-primary) !important;
+  transform: translateX(2px);
+}
+
+.account-card:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+}
+
+.bi-arrow-right-circle {
+  transition: all var(--transition-fast);
+}

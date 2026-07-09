@@ -1,0 +1,142 @@
+<!--
+  ═══════════════════════════════════════════════════════════════
+  PAGE LOGIN - Design glassmorphism 2026
+  ═══════════════════════════════════════════════════════════════
+
+  Structure :
+    - Container plein écran avec gradient animé (fond)
+    - Blobs décoratifs floutés qui flottent (ambiance)
+    - Card centrée translucide avec backdrop-blur (glassmorphism)
+    - Logo + titre + formulaire épuré
+-->
+
+<div class="login-container">
+
+  <!-- Formes décoratives en fond, purement esthétiques -->
+  <div class="login-blobs" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <!-- Card glassmorphism -->
+  <div class="login-card">
+
+    <!-- En-tête -->
+    <div class="login-header">
+      <div class="login-logo">
+        <i class="bi bi-bank2"></i>
+      </div>
+      <h1 class="login-title">Digital Banking</h1>
+      <p class="login-subtitle">
+        Connectez-vous pour accéder à votre espace
+      </p>
+    </div>
+
+    <!-- Bandeau d'erreur persistant -->
+    <div *ngIf="errorMessage()"
+         class="alert alert-danger d-flex align-items-start gap-2 mb-3"
+         role="alert">
+      <i class="bi bi-exclamation-triangle-fill flex-shrink-0 mt-1"
+         aria-hidden="true"></i>
+      <div class="flex-grow-1">
+        <span>{{ errorMessage() }}</span>
+      </div>
+    </div>
+
+    <!-- Formulaire -->
+    <form [formGroup]="loginForm"
+          (ngSubmit)="onSubmit()"
+          novalidate
+          class="login-form">
+
+      <!-- Champ Username -->
+      <div class="mb-3">
+        <label for="username" class="form-label login-label">
+          Identifiant
+        </label>
+        <div class="input-group login-input-group">
+          <span class="input-group-text">
+            <i class="bi bi-person-fill"></i>
+          </span>
+          <input type="text"
+                 id="username"
+                 class="form-control"
+                 formControlName="username"
+                 placeholder="Votre identifiant"
+                 autocomplete="username"
+                 [class.is-invalid]="username.invalid && username.touched"
+                 [attr.aria-invalid]="username.invalid && username.touched ? true : null" />
+        </div>
+        <div class="invalid-feedback d-block"
+             *ngIf="username.invalid && username.touched">
+          <div *ngIf="username.hasError('required')">
+            L'identifiant est obligatoire.
+          </div>
+          <div *ngIf="username.hasError('minlength')">
+            Au moins 3 caractères requis.
+          </div>
+        </div>
+      </div>
+
+      <!-- Champ Password avec toggle œil -->
+      <div class="mb-4">
+        <label for="password" class="form-label login-label">
+          Mot de passe
+        </label>
+        <div class="input-group login-input-group">
+          <span class="input-group-text">
+            <i class="bi bi-lock-fill"></i>
+          </span>
+          <input [type]="showPassword() ? 'text' : 'password'"
+                 id="password"
+                 class="form-control"
+                 formControlName="password"
+                 placeholder="••••••••"
+                 autocomplete="current-password"
+                 [class.is-invalid]="password.invalid && password.touched"
+                 [attr.aria-invalid]="password.invalid && password.touched ? true : null" />
+          <!--
+            Bouton toggle œil.
+            type="button" est CRUCIAL sinon Angular déclenche onSubmit.
+          -->
+          <button type="button"
+                  class="btn btn-toggle-password"
+                  (click)="togglePassword()"
+                  [attr.aria-label]="showPassword() ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
+                  [disabled]="submitting()">
+            <i class="bi"
+               [class.bi-eye-fill]="!showPassword()"
+               [class.bi-eye-slash-fill]="showPassword()"></i>
+          </button>
+        </div>
+        <div class="invalid-feedback d-block"
+             *ngIf="password.invalid && password.touched">
+          <div *ngIf="password.hasError('required')">
+            Le mot de passe est obligatoire.
+          </div>
+          <div *ngIf="password.hasError('minlength')">
+            Au moins 4 caractères requis.
+          </div>
+        </div>
+      </div>
+
+      <!-- Bouton de soumission -->
+      <button type="submit"
+              class="btn btn-primary btn-login w-100 d-flex align-items-center justify-content-center gap-2"
+              [disabled]="loginForm.invalid || submitting()">
+        <span *ngIf="submitting()"
+              class="spinner-border spinner-border-sm"
+              role="status"
+              aria-hidden="true"></span>
+        <i *ngIf="!submitting()" class="bi bi-box-arrow-in-right"></i>
+        <span>{{ submitting() ? 'Connexion...' : 'Se connecter' }}</span>
+      </button>
+    </form>
+
+    <!-- Footer discret -->
+    <div class="login-footer">
+      <small>© 2026 Digital Banking. Espace sécurisé.</small>
+    </div>
+  </div>
+</div>

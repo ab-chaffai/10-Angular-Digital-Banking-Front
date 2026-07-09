@@ -1,0 +1,9 @@
+/*
+  Zone principale de contenu.
+  min-height : la navbar sticky fait ~72px, on garantit que
+  la zone contenu remplit toujours l'écran même sur les pages
+  courtes (utile pour un futur footer collé en bas).
+*/
+.main-content {
+  min-height: calc(100vh - 72px);
+}

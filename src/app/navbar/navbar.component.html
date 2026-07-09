@@ -1,0 +1,132 @@
+<!--
+  NAVBAR DIGITAL BANKING - Design 2026
+
+  Améliorations par rapport à la version Bootstrap "brute" :
+    ✓ Glassmorphism : fond blanc semi-transparent + backdrop-blur
+    ✓ Logo expressif : pastille gradient + texte dégradé
+    ✓ Icônes contextuelles avant chaque libellé
+    ✓ Sticky positioning : navbar accessible au scroll
+    ✓ Item actif en pastille bleue claire (au lieu du texte gras)
+    ✓ Menu utilisateur avec avatar (placeholder pour future auth)
+
+  Nettoyage :
+    ✗ Suppression du dropdown "Dropdown" de démo
+    ✗ Suppression du lien "Disabled" inutile
+    ✗ Suppression du formulaire "Search" global
+-->
+
+<nav class="navbar navbar-expand-lg sticky-top app-navbar">
+  <div class="container-fluid px-4">
+
+    <!-- LOGO : pastille icône + texte en gradient -->
+    <a class="navbar-brand d-flex align-items-center gap-2 app-brand" routerLink="/">
+      <span class="app-brand-icon">
+        <i class="bi bi-bank2"></i>
+      </span>
+      <span class="app-brand-text">Digital Banking</span>
+    </a>
+
+    <!-- BOUTON HAMBURGER (mobile) -->
+    <button class="navbar-toggler border-0 p-2"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#mainNavbar"
+            aria-controls="mainNavbar"
+            aria-expanded="false"
+            aria-label="Basculer la navigation">
+      <i class="bi bi-list app-burger-icon"></i>
+    </button>
+
+    <!-- CONTENU DE LA NAVBAR -->
+    <div class="collapse navbar-collapse" id="mainNavbar">
+      <ul class="navbar-nav ms-auto mb-2 mb-lg-0 gap-1 align-items-lg-center">
+
+        <!-- Accueil -->
+        <li class="nav-item">
+          <a class="nav-link app-nav-link d-flex align-items-center gap-2"
+             routerLink="/"
+             routerLinkActive="active"
+             #homeLink="routerLinkActive"
+             [routerLinkActiveOptions]="{ exact: true }"
+             [attr.aria-current]="homeLink.isActive ? 'page' : null">
+            <i class="bi bi-house-door-fill"></i>
+            <span>Accueil</span>
+          </a>
+        </li>
+
+        <!-- Clients -->
+        <li class="nav-item">
+          <a class="nav-link app-nav-link d-flex align-items-center gap-2"
+             routerLink="/customers"
+             routerLinkActive="active"
+             #clientsLink="routerLinkActive"
+             [attr.aria-current]="clientsLink.isActive ? 'page' : null">
+            <i class="bi bi-people-fill"></i>
+            <span>Clients</span>
+          </a>
+        </li>
+
+        <!-- Comptes -->
+        <li class="nav-item">
+          <a class="nav-link app-nav-link d-flex align-items-center gap-2"
+             routerLink="/accounts"
+             routerLinkActive="active"
+             #accountsLink="routerLinkActive"
+             [attr.aria-current]="accountsLink.isActive ? 'page' : null">
+            <i class="bi bi-credit-card-2-front-fill"></i>
+            <span>Comptes</span>
+          </a>
+        </li>
+
+        <!-- Séparateur vertical (desktop uniquement) -->
+        <li class="d-none d-lg-block app-nav-divider" aria-hidden="true"></li>
+
+        <!-- MENU UTILISATEUR (placeholder pour future auth) -->
+        <li class="nav-item dropdown">
+          <a class="nav-link app-user-menu d-flex align-items-center gap-2 px-2 py-2"
+             href="javascript:void(0)"
+             role="button"
+             data-bs-toggle="dropdown"
+             aria-expanded="false">
+              <span class="app-avatar">
+                {{ (username()?.charAt(0) ?? 'U').toUpperCase() }}
+              </span>
+              <span class="d-none d-lg-inline app-user-name">
+                {{ username() ?? 'Utilisateur' }}
+              </span>
+            <i class="bi bi-chevron-down d-none d-lg-inline app-chevron"></i>
+          </a>
+
+          <ul class="dropdown-menu dropdown-menu-end app-user-dropdown">
+            <li>
+              <a class="dropdown-item d-flex align-items-center gap-2"
+                 href="javascript:void(0)">
+                <i class="bi bi-person-circle text-muted"></i>
+                <span>Mon profil</span>
+              </a>
+            </li>
+            <li>
+              <a class="dropdown-item d-flex align-items-center gap-2"
+                 href="javascript:void(0)">
+                <i class="bi bi-gear text-muted"></i>
+                <span>Paramètres</span>
+              </a>
+            </li>
+            <li>
+              <hr class="dropdown-divider">
+            </li>
+            <li>
+              <a class="dropdown-item app-logout d-flex align-items-center gap-2"
+                 href="javascript:void(0)"
+                 (click)="logout()">
+                <i class="bi bi-box-arrow-right"></i>
+                <span>Déconnexion</span>
+              </a>
+            </li>
+          </ul>
+        </li>
+
+      </ul>
+    </div>
+  </div>
+</nav>
